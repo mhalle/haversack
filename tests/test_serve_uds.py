@@ -91,10 +91,36 @@ class BindingTheSocket(unittest.TestCase):
         dead = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         dead.bind(self.path)
         dead.close()                                       # the file stays, nobody listens
-        before = os.stat(self.path).st_ino
         sock = self.bind(self.path)
         self.addCleanup(sock.close)
-        self.assertNotEqual(os.stat(self.path).st_ino, before)
+        # that the path leads to the NEW socket is asked by connecting: ext4 gives the dead
+        # one's inode number straight to its replacement, so comparing numbers failed on CI
+        sock.listen(1)
+        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.addCleanup(client.close)
+        client.connect(self.path)
+
+    def _at_exit(self):
+        from haversack import serve
+        sock = self.bind(self.path)
+        self.addCleanup(sock.close)
+        with mock.patch("atexit.register") as register:
+            serve._unlink_socket_at_exit(self.path, sock)
+        return register.call_args.args[0]
+
+    def test_at_exit_a_server_removes_its_own_socket(self):
+        at_exit = self._at_exit()
+        os.chmod(self.path, 0o660)                         # still the same socket
+        at_exit()
+        self.assertFalse(os.path.exists(self.path))
+
+    def test_at_exit_a_later_servers_socket_stays_even_with_our_inode_number(self):
+        at_exit = self._at_exit()
+        ours = os.stat(self.path)
+        os.utime(self.path, ns=(ours.st_atime_ns, ours.st_mtime_ns + 10**9))
+        self.assertEqual(os.stat(self.path).st_ino, ours.st_ino)   # a reused number, stood in
+        at_exit()
+        self.assertTrue(os.path.exists(self.path))
 
     def test_a_file_that_is_not_a_socket_is_never_deleted(self):
         Path(self.path).write_text("mine")

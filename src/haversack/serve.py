@@ -7423,16 +7423,26 @@ def bind_unix_socket(path):
 
 def _unlink_socket_at_exit(path, sock) -> None:
     """Remove the socket file at exit, if it is still the one this process bound (uvicorn
-    leaves a passed socket's file behind); a later server's file at the same path stays."""
+    leaves a passed socket's file behind); a later server's file at the same path stays.
+
+    The inode number alone does not say which file it is (2026-12-21, seen on CI): ext4 gives
+    a freed one straight to the next file made, and uvicorn has closed our socket by now, so a
+    server that took the path over while this one shut down can hold ours. The modification
+    time is set when the socket is made, and a chmod or a connection leaves it alone."""
     import atexit
+
+    def _which(p):
+        st = os.stat(p)
+        return st.st_dev, st.st_ino, st.st_mtime_ns
+
     try:
-        ino = os.stat(path).st_ino
+        mine = _which(path)
     except OSError:
         return
 
-    def _unlink(p=path, ino=ino):
+    def _unlink(p=path):
         try:
-            if os.stat(p).st_ino == ino:
+            if _which(p) == mine:
                 os.unlink(p)
         except OSError:
             pass
