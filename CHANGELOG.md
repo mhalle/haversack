@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-21
+
+haversack on **nnU-Net 2.9**, and the first steps of driving it from another program: a run's
+progress and result as the server's own records (`segment --events`), and the server on a Unix
+socket (`serve --uds`). The siblings are pinned where 0.16.0 pinned them, and no result key
+moves: cached results stay valid. From this release `main` holds releases only - an install
+that names no branch gets one - and work in progress is on `dev`.
+
 - **nnU-Net 2.9.** Models trained with it run: their checkpoints are `.safetensors` files, and
   haversack looked for `.pth` alone and refused the folder as having no checkpoint. An ensemble may
   hold folds in both formats; a fold holding both uses its `.pth`. nnunetv2 is now required as
