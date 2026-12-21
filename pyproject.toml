@@ -68,8 +68,8 @@ dependencies = [
     # torch + numpy, as the kernel layer always was (test_layering). A direct git reference, not a
     # [tool.uv.sources] tag: rankfield depends on it that way (so `pip install rankfield` resolves
     # it), and uv reads a tag source and a URL for one package as "conflicting URLs" even when they
-    # name one commit - the two must be the same string. main pins tags (a release); the dev
-    # branch tracks the siblings' dev branches.
+    # name one commit - the two must be the same string. Pinned to a tag on dev as on main:
+    # September's dev followed the siblings' dev branches, and merges with main conflicted in the pins.
     "labelfield @ git+https://github.com/mhalle/labelfield.git@v0.1.5",
     "pydicom>=2.4",
     # FastSurfer is core (2026-09-25, the user's call): the fork's inference needs nothing core

@@ -175,16 +175,10 @@ class EveryGitSourceIsPinnedToSomethingReal(unittest.TestCase):
     floating branch and the placeholder shape, which is what a hand-edited pin looks like.
     """
 
-    #: Git sources allowed to track a branch. Empty on main, where every sibling is pinned to a
-    #: tag (a release); the dev branch names haversack's siblings here, which track each other's
-    #: dev branches during development (2026-09-27). An engine source must always be pinned.
-    FLOATING_FOR_NOW: set = set()
-
     def test_every_git_source_is_pinned_by_tag_or_revision(self):
         sources = _pyproject()["tool"]["uv"]["sources"]
         unpinned = sorted(n for n, spec in sources.items()
-                          if "git" in spec and not ({"tag", "rev"} & set(spec))
-                          and n not in self.FLOATING_FOR_NOW)
+                          if "git" in spec and not ({"tag", "rev"} & set(spec)))
         self.assertEqual([], unpinned,
                          f"git sources with no tag or rev: {unpinned} - a floating branch "
                          "makes a sync unreproducible")
