@@ -243,11 +243,15 @@ _ALL_SOURCE_PREFIXES = frozenset(_source_registry())   # every source haversack 
 #: ``Engine.cache_epoch`` instead (2026-09-12), so the other engines keep their results.
 #:
 #: Reproducibility, stated (2026-09-28): the same build on the same input is not bit-identical
-#: across processes on CUDA. nnU-Net's predictor sets ``torch.backends.cudnn.benchmark=True``
-#: for the process, so convolution algorithms are chosen per run, and the batch size and the
-#: accumulator's placement follow free device memory. Measured: up to ~1400 of 418 M voxels
-#: (about 3e-6, within 1e-5) differ between two runs of ``total`` on an A10. A hit serves a result
-#: this build computed from these inputs; a recompute agrees with it to that tolerance, not to
+#: across processes on CUDA, because the batch size and the accumulator's placement follow free
+#: device memory. Measured on nnU-Net 2.8.1: up to ~1400 of 418 M voxels (about 3e-6, within
+#: 1e-5) differ between two runs of ``total`` on an A10. That included a second cause, gone since
+#: nnunetv2 2.9 (2026-12-21): its predictor used to turn on ``torch.backends.cudnn.benchmark``,
+#: which picks convolution algorithms per process. Off, with batch and placement fixed, three
+#: processes agreed on every voxel of a synthetic volume (on, 13 to 22 of 15 M differed), the
+#: first volume came 1.0 to 2.9 s sooner, and later ones cost the same within 1 % (A10G, two
+#: TotalSegmentator models); so nothing here turns it back on. A hit serves a result this
+#: build computed from these inputs; a recompute agrees with it to that tolerance, not to
 #: the byte. On MPS, repeated runs matched exactly in the comparisons of 2026-09-27.
 CACHE_EPOCH = "6"
 

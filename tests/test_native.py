@@ -289,6 +289,55 @@ def test_a_checkpoint_missing_from_one_requested_fold_is_named_not_guessed(tmp_p
         checkpoint_name(empty, (0,))
 
 
+def test_a_safetensors_checkpoint_is_a_checkpoint(tmp_path):
+    """nnU-Net 2.9 writes checkpoint_*.safetensors and no .pth; `final` still beats `best`,
+    whichever format each is in."""
+    from haversack.network import checkpoint_name
+    new = _fold(tmp_path / "new", "fold_0", "checkpoint_final.safetensors", "checkpoint_best.safetensors")
+    assert checkpoint_name(new, (0,)) == "checkpoint_final.safetensors"
+    best = _fold(tmp_path / "best", "fold_0", "checkpoint_best.safetensors")
+    assert checkpoint_name(best, (0,)) == "checkpoint_best.safetensors"
+    continued = _fold(tmp_path / "continued", "fold_0", "checkpoint_final.safetensors", "checkpoint_best.pth")
+    assert checkpoint_name(continued, (0,)) == "checkpoint_final.safetensors"
+
+
+def test_pth_wins_where_a_fold_holds_both_formats(tmp_path):
+    """Other tools write a bare checkpoint_final.safetensors beside nnU-Net's own .pth (seven
+    TotalSegmentator folders here, 2026-12-21), and nnU-Net refuses to load it."""
+    from haversack.network import checkpoint_name
+    root = _fold(tmp_path, "fold_0", "checkpoint_final.safetensors", "checkpoint_final.pth")
+    assert checkpoint_name(root, (0,)) == "checkpoint_final.pth"
+
+
+def test_folds_may_hold_one_checkpoint_in_either_format(tmp_path):
+    """Trained partly before 2.9 and partly after: one checkpoint, two formats. nnU-Net finds
+    the other format per fold; the stem must still be one across the folds."""
+    from haversack.errors import ModelNotFound
+    from haversack.network import checkpoint_name
+    root = _fold(tmp_path, "fold_0", "checkpoint_final.safetensors")
+    _fold(root, "fold_1", "checkpoint_final.pth")
+    assert checkpoint_name(root, (0, 1)) == "checkpoint_final.pth"
+    assert checkpoint_name(root, (0,)) == "checkpoint_final.safetensors"
+    _fold(root, "fold_2", "checkpoint_best.safetensors")
+    with pytest.raises(ModelNotFound, match="fold_2/checkpoint_best.safetensors"):
+        checkpoint_name(root, (0, 2))
+
+
+def test_nnunets_predictor_leaves_cudnn_benchmark_alone():
+    """Until 2.9 constructing it for CUDA turned the setting on for the whole process, so labels
+    differed between processes for nothing: measured 2026-12-21, no volume ran more than 1 %
+    faster and the first took 1.0 to 2.9 s longer (serve.CACHE_EPOCH's note)."""
+    import torch
+    predictor = pytest.importorskip("nnunetv2.inference.predict_from_raw_data").nnUNetPredictor
+    before = torch.backends.cudnn.benchmark
+    try:
+        torch.backends.cudnn.benchmark = False
+        predictor(device=torch.device("cuda"), allow_tqdm=False)      # no CUDA needed to construct
+        assert torch.backends.cudnn.benchmark is False
+    finally:
+        torch.backends.cudnn.benchmark = before
+
+
 def test_2d_is_not_preferred(tmp_path):
     """A 2d configuration states two spacings (nnU-Net takes the third from each image), so it
     is never picked by preference; run alone, TorchModel refuses it by name at load."""

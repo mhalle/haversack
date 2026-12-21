@@ -56,7 +56,7 @@ jobs:
           uv venv --python ${{ matrix.python }}
           uv pip install --no-sources --index-strategy unsafe-best-match \
             --extra-index-url https://download.pytorch.org/whl/cpu \
-            torch nnunetv2 scipy scikit-image 'SimpleITK>=2.3' obstore 'click>=8.5' pytest \
+            torch 'nnunetv2>=2.9,<2.10' scipy scikit-image 'SimpleITK>=2.3' obstore 'click>=8.5' pytest \
             fastapi uvicorn httpx python-multipart matplotlib modal pydicom 'zarr>=3' \
             'duckn @ git+https://github.com/mhalle/duckn.git@v0.6.3' \
             'rankfield @ git+https://github.com/mhalle/rankfield.git@v0.3.11' \

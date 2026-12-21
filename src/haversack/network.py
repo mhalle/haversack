@@ -290,25 +290,33 @@ def canonical_spacing(spacing_t, fwd) -> tuple:
 def checkpoint_name(folder, folds) -> str:
     """Which checkpoint file to load from the requested folds.
 
-    nnU-Net writes ``checkpoint_final.pth`` when training ends and
-    ``checkpoint_best.pth`` at the best validation epoch, and a published model
+    nnU-Net writes ``checkpoint_final`` when training ends and
+    ``checkpoint_best`` at the best validation epoch, and a published model
     may ship either: every TotalSegmentator, MOOSE and MRSegmentator asset ships
     ``final``, while TotalVibeSegmentator's body-region and vertebra models ship
     only ``best``. Prefer ``final`` - it is what nnU-Net's own predictor defaults
     to, so preferring it keeps the common case byte-identical - and fall back to
     ``best`` rather than dying inside nnU-Net on a bare file-not-found.
+
+    Either comes as ``.pth`` or, from nnU-Net 2.9.0 on, as ``.safetensors`` (2026-12-21: until
+    then a model trained with 2.9 was refused here as having no checkpoint). An ensemble may mix
+    them, some folds trained before an upgrade and some after: nnU-Net looks for the other
+    format in each fold that lacks the one named. ``.pth`` is named wherever a fold has it, so
+    it wins in a fold holding both: other tools write a bare ``checkpoint_final.safetensors`` of
+    the weights beside nnU-Net's own file, and nnU-Net refuses that one (it holds no trainer).
     """
     root = Path(folder)
     dirs = [root / f"fold_{f}" for f in folds]
-    for name in ("checkpoint_final.pth", "checkpoint_best.pth"):
-        if dirs and all((d / name).is_file() for d in dirs):
-            return name
+    for stem in ("checkpoint_final", "checkpoint_best"):
+        pth = [(d / f"{stem}.pth").is_file() for d in dirs]
+        if dirs and all(p or (d / f"{stem}.safetensors").is_file() for p, d in zip(pth, dirs)):
+            return stem + (".pth" if any(pth) else ".safetensors")
     have = sorted({f"{d.name}/{c.name}" for d in dirs if d.is_dir()
-                   for c in d.glob("checkpoint_*.pth")})
+                   for c in d.glob("checkpoint_*") if c.suffix in (".pth", ".safetensors")})
     raise ModelNotFound(
-        f"{root.name}: no checkpoint_final.pth or checkpoint_best.pth in every "
+        f"{root.name}: no checkpoint_final or checkpoint_best (.pth or .safetensors) in every "
         f"requested fold ({', '.join(d.name for d in dirs)}); found "
-        + (", ".join(have) if have else "no checkpoint_*.pth at all"))
+        + (", ".join(have) if have else "no checkpoint_* file at all"))
 
 
 def window_tiles(extent_zyx, patch, transpose_forward=(0, 1, 2), step: float = 0.5) -> int:
@@ -422,6 +430,9 @@ class TorchModel:
             # the Primus/EVA ones import timm, whose hrnet decorates with the deprecated
             # torch.jit.interface (torch >= 2.14 warns once). Not our code, not our model.
             warnings.filterwarnings("ignore", category=FutureWarning, message=".*torch.jit.interface.*")
+            # nnU-Net 2.9 warns on every load of a fold holding both formats; the choice between
+            # them is checkpoint_name's, made and explained there.
+            warnings.filterwarnings("ignore", message=r"Both .*checkpoint_.* exist\. Using")
             p = nnUNetPredictor(tile_step_size=step_size, use_gaussian=True, use_mirroring=False,
                                 perform_everything_on_device=False, device=self.device, verbose=False,
                                 allow_tqdm=False)

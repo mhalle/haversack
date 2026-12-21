@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- **nnU-Net 2.9.** Models trained with it run: their checkpoints are `.safetensors` files, and
+  haversack looked for `.pth` alone and refused the folder as having no checkpoint. An ensemble may
+  hold folds in both formats; a fold holding both uses its `.pth`. nnunetv2 is now required as
+  `>=2.9,<2.10` - it had no bound, so installs took 2.9.0 the day it was released. A
+  TotalSegmentator model gives bit-identical logits on 2.8.1 and 2.9.0 (CPU, fp32). On CUDA,
+  nnU-Net no longer turns on `cudnn.benchmark`: a process's first volume starts 1 to 3 s sooner
+  (A10G), later ones cost the same, and one cause of labels differing by a few voxels between
+  runs is gone.
+
 - **`haversack serve --uds PATH`: the server on a Unix socket.** The same API with no port to
   expose; `haversack remote --server unix:PATH` (and `RemoteClient`) reach it. The socket is
   this user's only from before it listens - haversack binds it itself, because uvicorn's own

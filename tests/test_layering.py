@@ -324,6 +324,26 @@ class TestLayering(unittest.TestCase):
                                 "a sweep grace this short stops covering the window "
                                 "between a blob and the entry that names it")
 
+    def test_ci_installs_the_nnunetv2_range_pyproject_declares(self):
+        """nnunetv2 comes from PyPI with an upper bound (2026-12-21), stated here and in CI's
+        hand-written install. A cap raised in one file alone leaves CI on the other series:
+        green for a version nobody installs."""
+        import re
+        import tomllib
+
+        root = SRC.parents[1]
+        pyproject, workflow = root / "pyproject.toml", root / ".github/workflows/tests.yml"
+        if not pyproject.exists() or not workflow.exists():
+            self.skipTest("running against an installed copy, not the repository")
+        deps = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]["dependencies"]
+        declared = [d for d in deps if re.match(r"nnunetv2\b", d)]
+        self.assertEqual(len(declared), 1, declared)
+        self.assertRegex(declared[0], r">=.*<", "haversack calls nnunetv2's internals; keep a cap")
+        install = [ln for ln in workflow.read_text(encoding="utf-8").splitlines()
+                   if not ln.lstrip().startswith("#")]
+        ci = re.findall(r"(?<!\S)'?(nnunetv2\b[^'\s]*)", "\n".join(install))
+        self.assertEqual(ci, declared)
+
     def test_ci_pins_the_same_git_refs_as_pyproject(self):
         """The git-sourced dependencies are pinned in TWO files and nothing made them agree.
 

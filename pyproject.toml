@@ -33,7 +33,11 @@ dependencies = [
     # (client / describe-only, no torch) is `--no-deps` plus the first five names above -
     # see README "Lean install"; extras can only add.
     "torch>=2.7",
-    "nnunetv2",
+    # nnunetv2 is held to one minor series (2026-12-21): haversack calls its predictor's internals
+    # and reads its checkpoint files, and 2.9.0 changed both. It had no bound, so an install took
+    # 2.9.0 the day it was released. 2.9 is also the floor: the first that reads the safetensors
+    # checkpoints it writes. Raise the cap once the suite and a real model have run on the next.
+    "nnunetv2>=2.9,<2.10",
     "scipy",
     "scikit-image",
     # obstore is core (2026-09-03): `haversack segment idc:<uuid>` should work from a bare
@@ -209,7 +213,7 @@ conflicts = [
 [tool.uv.sources]
 rankfield = { git = "https://github.com/mhalle/rankfield.git", tag = "v0.3.11" }
 provender = { git = "https://github.com/mhalle/provender.git", tag = "v0.1.6" }
-# nnunetv2 comes from PyPI: haversack uses only stock nnunetv2 APIs (verified against 2.8.1). It
+# nnunetv2 comes from PyPI: haversack uses only stock nnunetv2 APIs (verified against 2.9.0). It
 # used to be a `path = "../upstream/nnUNet"` source here, but uv applies these sources to a
 # `git+https://...` install too, and that relative path exists only in the dev workspace - so
 # every outside install failed before downloading anything (2026-09-02). For upstream work
