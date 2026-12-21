@@ -181,26 +181,32 @@ def _run(argv=None) -> int:
         _need_store_extra()
         from .ranked_restore import main_cli
         return main_cli(argv[1:])
-    # Standalone, so --help, --version and a usage error print and exit as a command line
-    # should, with argparse's exit codes. A command's own status comes back through `state`,
-    # because standalone mode discards it - and so does a Ctrl-C (see `_dispatch`).
+    # Not standalone: click then hands what ended the command line back - its documented way -
+    # instead of turning all of it into an exit, and only a Ctrl-C is treated here as click would
+    # not. One in click's own code - parsing, a lazy import, the dispatch before the command's
+    # function runs - never reaches `_dispatch`: click raises Abort from it, where standalone
+    # mode would print "Aborted!" and exit 1. It ends the process as any other Ctrl-C does
+    # (2026-09-11: raised at 1006 points across the startup of `remote status`, the interrupt
+    # came out as exit 1 at 996). Until 2026-12-21 it was read back out of the standalone exit's
+    # exception context, which click 8.5.1 no longer leaves there.
+    # A command's own status comes back through `state`, since what `main` returns may also be the
+    # code of a --help or --version, which exit here as they always have.
     state = {}
     try:
-        COMMAND_LINE.main(args=argv, prog_name="haversack", obj=state)
-    except SystemExit as e:
-        if "interrupted" in state:
-            raise state["interrupted"] from None
-        # A Ctrl-C in click's own code - parsing, a lazy import, the dispatch before the
-        # command's function runs - never reaches `_dispatch`: click turns it into Abort, prints
-        # "Aborted!" and exits 1, with the interrupt as the Abort's cause. It is the same Ctrl-C,
-        # so it ends the process the same way (2026-09-11: raised at 1006 points across the
-        # startup of `remote status`, the interrupt came out as exit 1 at 996).
-        abort = e.__context__
-        if isinstance(abort, click.Abort) and isinstance(abort.__cause__, KeyboardInterrupt):
-            raise abort.__cause__ from None
-        if "rc" not in state:
-            raise
-    return state.get("rc", 0)
+        code = COMMAND_LINE.main(args=argv, prog_name="haversack", obj=state, standalone_mode=False)
+    except click.Abort as e:
+        if isinstance(e.__cause__, KeyboardInterrupt):
+            raise e.__cause__ from None
+        click.echo("Aborted!", err=True)
+        raise SystemExit(1) from None
+    except click.ClickException as e:            # a usage error: its message, and exit 2
+        e.show()
+        raise SystemExit(e.exit_code) from None
+    if "interrupted" in state:
+        raise state["interrupted"] from None
+    if "rc" not in state:
+        raise SystemExit(code)
+    return state["rc"]
 
 
 #: What every command shares: `-h` works as it did under argparse, defaults show in the help,

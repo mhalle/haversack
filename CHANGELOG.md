@@ -11,6 +11,12 @@
   (A10G), later ones cost the same, and one cause of labels differing by a few voxels between
   runs is gone.
 
+- **A Ctrl-C while the command line starts stops a shell loop again on click 8.5.1.** That release
+  changed how click exits, and an interrupt during parsing came out as exit 1, on which a `for`
+  loop over a folder of scans goes on to the next one. haversack takes interrupts and usage
+  errors from click in its documented non-standalone mode now, and exits as before on 8.5.0
+  and 8.5.1.
+
 - **`haversack serve --uds PATH`: the server on a Unix socket.** The same API with no port to
   expose; `haversack remote --server unix:PATH` (and `RemoteClient`) reach it. The socket is
   this user's only from before it listens - haversack binds it itself, because uvicorn's own

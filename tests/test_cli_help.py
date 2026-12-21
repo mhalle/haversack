@@ -220,6 +220,36 @@ def test_a_ctrl_c_in_clicks_own_code_ends_the_process_by_sigint_too(monkeypatch)
         cli.main(["remote", "--server", "http://127.0.0.1:9", "status", "abc"])
 
 
+def test_a_ctrl_c_while_click_dispatches_ends_the_process_by_sigint_too(monkeypatch):
+    """The other side of the parse: the command line is read, the command's function not yet
+    called. click 8.5.1 lost 1947 of 1962 such points across both (2026-12-21), when `_run` still
+    read the interrupt out of the context of click's standalone exit."""
+    def ctrl_c(self, ctx):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(type(cli.COMMAND_LINE.commands["tasks"]), "invoke", ctrl_c)
+    with pytest.raises(KeyboardInterrupt):
+        cli.main(["tasks"])
+
+
+def test_what_click_no_longer_exits_for_us_still_exits_as_it_did(monkeypatch, capsys):
+    """Not standalone, click hands back a usage error and an Abort instead of exiting: a usage
+    error is still its message on stderr and exit 2, and an Abort no Ctrl-C caused still
+    "Aborted!" and exit 1."""
+    with pytest.raises(SystemExit) as e:
+        cli.main(["segment", "--nosuch"])
+    got = capsys.readouterr()
+    assert e.value.code == 2 and "--nosuch" in got.err and got.out == ""
+
+    def end_of_input(self, ctx):
+        raise EOFError
+
+    monkeypatch.setattr(type(cli.COMMAND_LINE.commands["tasks"]), "invoke", end_of_input)
+    with pytest.raises(SystemExit) as e:
+        cli.main(["tasks"])
+    assert e.value.code == 1 and "Aborted!" in capsys.readouterr().err
+
+
 def test_docs_prints_the_guide_whole_and_by_section(capsys):
     assert cli.main(["docs"]) == 0
     whole = capsys.readouterr().out
