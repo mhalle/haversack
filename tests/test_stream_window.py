@@ -1,14 +1,17 @@
-"""The streamed sliding window (haversack.stream, a prototype, 2026-12-21).
+"""The streamed sliding window (haversack.stream, 2026-12-21).
 
-Its claim is exact: the blocks it hands over, joined, are the bits ``predict_logits`` returns -
-whatever the volume's length against the patch, the tile step, the batch and the block size -
-and the field encoded from them is the field of the whole volume. A stand-in network that
-depends on where in the patch a voxel sits (a convolution over a positional ramp) makes every
-tile disagree with its neighbors, so a tile added to the wrong planes, added in another
-order, or left in the ring for the next lap cannot come out right. A pointwise stand-in would
-hide all three.
+Its claim is exact, twice. The blocks it hands over, joined, are the bits ``predict_logits``
+returns - whatever the volume's length against the patch, the tile step, the batch and the block
+size. And the labels painted from them are ``to_labels``'s over the whole field, voxel for voxel,
+which is what lets ``accumulate="auto"`` stream without a result depending on free memory. A
+stand-in network that depends on where in the patch a voxel sits (a convolution over a positional
+ramp) makes every tile disagree with its neighbors, so a tile added to the wrong planes, added in
+another order, or left in the ring for the next lap cannot come out right. A pointwise stand-in
+would hide all three. Its scores are close together everywhere, so a weight or a plane that is
+slightly off changes labels too.
 """
 import unittest
+import warnings
 import weakref
 from types import SimpleNamespace
 from unittest import mock
@@ -21,6 +24,9 @@ pytest.importorskip("acvl_utils")
 pytest.importorskip("nnunetv2")
 import haversack.network as N  # noqa: E402
 from haversack import stream  # noqa: E402
+from haversack.grid import Grid  # noqa: E402
+from haversack.mapping import Mapping  # noqa: E402
+from haversack.restore import to_labels  # noqa: E402
 
 from conftest import device_names  # noqa: E402
 
@@ -71,6 +77,32 @@ def _volume(shape):
     return torch.randn(1, *shape, generator=torch.Generator().manual_seed(2))
 
 
+class _Blocks:
+    """A sink that keeps what it is given, ``n`` planes a block at the most."""
+
+    def __init__(self, n):
+        self.n, self.got, self.closed, self.resets = n, [], False, 0
+
+    def reset(self):
+        self.got, self.resets = [], self.resets + 1
+
+    def planes(self, K, Y, X):
+        return self.n
+
+    def put(self, block):
+        self.got.append(block)
+
+    def close(self):
+        self.closed = True
+
+
+def _streamed(m, x, sink):
+    m.accumulate = "stream"
+    assert m.predict_logits(x, sink=sink) is None
+    assert m.accumulate_choice["where"] == "stream"
+    return sink
+
+
 SHAPES = [(8, 6, 10), (29, 11, 17), (40, 6, 10), (9, 20, 10),
           (3, 11, 17), (29, 4, 7)]                           # the last two are padded up to the patch
 
@@ -84,43 +116,87 @@ def test_the_blocks_are_the_whole_volumes_bits(shape, step, batch, device):
     want = _whole(m, x)
     assert tuple(want.shape) == (K, *shape)
     for planes in (1, 3, 100):
-        got = []
-        stream.stream_logits(m, x, got.append, planes=planes)
-        assert max(b.shape[1] for b in got) <= planes
+        sink = _streamed(m, x, _Blocks(planes))
+        assert sink.closed and max(b.shape[1] for b in sink.got) <= planes
         assert m.batch_choice["batch"] == batch
-        assert torch.equal(torch.cat(got, 1), want), planes
+        assert torch.equal(torch.cat(sink.got, 1), want), planes
 
 
 @pytest.mark.parametrize("device", device_names())
-def test_the_field_is_the_whole_volumes(device):
-    import rankfield as rf
+def test_the_host_accumulators_bits_are_the_same_too(device):
+    """What "auto" would otherwise have fallen back to: streaming in its place changes nothing.
+
+    In fp16, the default. An fp32 network's scores are added to the fp16 sum, which Metal rounds
+    otherwise than the CPU does (29 % of random sums, torch 2.14), so there the host's labels already
+    differed from the device's before anything streamed; the ring's are the device's."""
     m, x = _model(device), _volume((29, 11, 17))
-    want = rf.encode(_whole(m, x), depth=3, clip=2.0)
-    got, _ = stream.encode(m, x, depth=3, clip=2.0)     # neither is rankfield's default
-    for name in ("ranks", "support", "tail"):
-        np.testing.assert_array_equal(getattr(got, name), getattr(want, name), err_msg=name)
-    assert got.meta == want.meta
+    m.dtype, m.net, m.gaussian = torch.half, m.net.half(), m.gaussian.half()
+    m._gaussian_cpu = m._gaussian_cpu.half()
+    m.accumulate = "host"
+    want = m.predict_logits(x)
+    assert not m.accumulate_choice["on_device"]
+    assert torch.equal(torch.cat(_streamed(m, x, _Blocks(3)).got, 1).cpu(), want)
+
+
+SRC = (29, 11, 17)
+# output grids finer, coarser and equal along z, and one that reaches past the model grid at both
+# ends (an envelope crop's case: its first and last slices lie outside)
+GRIDS = {"finer": ((71, 16, 25), Mapping((29 / 71, 11 / 16, 17 / 25), (-0.2, 0.1, 0.0))),
+         "coarser": ((9, 7, 6), Mapping((29 / 9, 11 / 7, 17 / 6), (1.1, 0.3, 0.9))),
+         "equal": (SRC, Mapping((1.0, 1.0, 1.0), (0.0, 0.0, 0.0))),
+         "beyond": ((60, 20, 25), Mapping((0.7, 0.7, 0.8), (-6.3, -1.6, -2.0)))}
+INTERPS = ["linear", "nearest", ("nearest", "linear", "linear"), ("linear", "nearest", "nearest")]
+LUT = [0, 7, 3, 0, 4]                                        # an auxiliary class mapped to 0, too
 
 
 @pytest.mark.parametrize("device", device_names())
 @pytest.mark.parametrize("paint", [False, True])
-def test_labels_from_the_field_are_the_logits_labels_away_from_a_near_tie(paint, device):
-    from haversack.grid import Grid
-    from haversack.mapping import Mapping
-    from haversack.restore import to_labels
-    m, x = _model(device), _volume((29, 11, 17))
-    logits = _whole(m, x)
-    src, dst = Grid((29, 11, 17), spacing=(1.0, 1.0, 1.0)), Grid((44, 16, 25), spacing=(29 / 44, 11 / 16, 17 / 25))
-    mapping, lut = Mapping.between(dst, src), np.array([0, 7, 3, 9, 4])
-    outs = [torch.full(dst.shape, 200 if paint else 0, dtype=torch.uint8, device=device) for _ in range(2)]
-    to_labels(logits, dst, mapping, interp="linear", outside="background", lut=lut, paint=paint, out=outs[0])
-    code, _ = stream.encode(m, x, depth=K, clip=64.0)
-    stream.restore(code, dst, mapping, lut=lut, paint=paint, out=outs[1])
-    a, b = (o.cpu() for o in outs)
-    # every class is kept, so all that separates the two is the gap byte's quantum
-    assert (a != b).float().mean() < 0.02
-    assert len(a.unique()) == K                              # the painted 200, or the 0, and four labels
-    assert (200 in b) == paint and (0 in b) == (not paint)   # painting leaves class 0 as it was
+@pytest.mark.parametrize("interp", INTERPS, ids=str)
+@pytest.mark.parametrize("grid", sorted(GRIDS))
+def test_the_labels_are_the_whole_fields(grid, interp, paint, device):
+    shape, mapping = GRIDS[grid]
+    dst = Grid(shape, spacing=(1.0, 1.0, 1.0))
+    logits = torch.randn(K, *SRC, generator=torch.Generator().manual_seed(3)).half().to(device)
+
+    def blank():
+        return torch.full(shape, 200, dtype=torch.uint8, device=device)
+    want = to_labels(logits, dst, mapping, interp=interp, outside="background", lut=LUT, paint=paint, out=blank())
+    for sizes in ([29], [1] * 29, [3] * 9 + [2], [1, 13, 2, 13]):
+        out = blank()
+        labels = stream.Labels(K, SRC, dst, mapping, interp=interp, lut=LUT, paint=paint, out=out)
+        for _ in range(2):                                   # and again, as a retry would
+            labels.reset()
+            out.fill_(200)
+            for block in torch.split(logits, sizes, 1):
+                labels.put(block)
+            labels.close()
+            assert torch.equal(out, want), sizes
+    assert len(want.unique()) >= 4
+    if grid == "beyond":                                     # or the case is not the one it says it is
+        assert set(want[0].unique().tolist()) == set(want[-1].unique().tolist()) == {200 if paint else 0}
+
+
+@pytest.mark.parametrize("device", device_names())
+@pytest.mark.parametrize("asked", [False, True])
+def test_a_streamed_run_gives_the_labels_and_the_field_of_the_whole_one(asked, device):
+    import rankfield as rf
+    from haversack.ranked import RankedSpec
+    m, x = _model(device), _volume(SRC)
+    shape, mapping = GRIDS["finer"]
+    dst, logits = Grid(shape, spacing=(1.0, 1.0, 1.0)), _whole(m, x)
+    want = to_labels(logits, dst, mapping, lut=LUT)
+    out = torch.zeros(shape, dtype=torch.uint8, device=device)
+    spec = RankedSpec(sink=None, depth=3, clip=2.0) if asked else None      # neither is rankfield's default
+    sink = stream.Sink(stream.Labels(K, SRC, dst, mapping, interp="linear", lut=LUT, paint=False, out=out), spec)
+    _streamed(m, x, sink)
+    assert torch.equal(out, want)
+    if not asked:
+        assert sink.code is None and sink.budget is None
+        return
+    field = rf.encode(logits, depth=3, clip=2.0)
+    for name in ("ranks", "support", "tail"):
+        np.testing.assert_array_equal(getattr(sink.code, name), getattr(field, name), err_msg=name)
+    assert sink.code.meta == field.meta and sink.budget > 0
 
 
 class WhatItHoldsAndRefuses(unittest.TestCase):
@@ -128,20 +204,36 @@ class WhatItHoldsAndRefuses(unittest.TestCase):
     def test_a_block_is_let_go_and_the_ring_is_one_patch_deep(self):
         m, x, alive, peak = _model(), _volume((40, 6, 10)), [], []
 
-        def put(b):
-            peak.append(sum(r() is not None for r in alive))
-            alive.append(weakref.ref(b))
+        class Watch(_Blocks):
+            def put(self, b):
+                peak.append(sum(r() is not None for r in alive))
+                alive.append(weakref.ref(b))
         real = torch.zeros
         made = []
         with mock.patch.object(torch, "zeros", lambda *a, **k: made.append(tuple(a[0])) or real(*a, **k)):
-            stream.stream_logits(m, x, put, planes=2)
+            _streamed(m, x, Watch(2))
         self.assertIn((K, PATCH[0], 6, 10), made)
         self.assertNotIn((K, 40, 6, 10), made)
         self.assertLessEqual(max(peak), 1)                   # the one the loop is about to replace
 
+    def test_labels_keep_one_plane_of_a_block_and_not_the_block(self):
+        dst = Grid(SRC, spacing=(1.0, 1.0, 1.0))
+        labels = stream.Labels(K, SRC, dst, GRIDS["equal"][1], interp="linear", lut=LUT, paint=False,
+                               out=torch.zeros(SRC, dtype=torch.uint8))
+        block = torch.randn(K, 10, *SRC[1:])
+        gone = weakref.ref(block.untyped_storage())
+        labels.put(block)
+        self.assertEqual(labels.last.untyped_storage().nbytes(), block[:, :1].numel() * 4)
+        del block
+        self.assertIsNone(gone())
+
     def test_a_block_put_is_never_written_again(self):
         m, x, kept = _model(), _volume((29, 11, 17)), []
-        stream.stream_logits(m, x, lambda b: kept.append((b, b.clone())), planes=3)
+
+        class Copies(_Blocks):
+            def put(self, b):
+                kept.append((b, b.clone()))
+        _streamed(m, x, Copies(3))
         for b, at_the_time in kept:
             self.assertTrue(torch.equal(b, at_the_time))
 
@@ -149,15 +241,222 @@ class WhatItHoldsAndRefuses(unittest.TestCase):
         net = _Net()
         net.ramp[0, 2, 1, 1, 1] = float("nan")
         with self.assertRaisesRegex(RuntimeError, "non-finite"):
-            stream.stream_logits(_model(net=net), _volume((29, 11, 17)), lambda b: None, planes=3)
+            _streamed(_model(net=net), _volume((29, 11, 17)), _Blocks(3))
+
+    def test_a_stream_that_stops_short_is_not_a_result(self):
+        dst = Grid(SRC, spacing=(1.0, 1.0, 1.0))
+        labels = stream.Labels(K, SRC, dst, GRIDS["equal"][1], interp="linear", lut=LUT, paint=False,
+                               out=torch.zeros(SRC, dtype=torch.uint8))
+        labels.put(torch.zeros(K, 28, *SRC[1:]))
+        with self.assertRaisesRegex(RuntimeError, "28 of 29 planes"):
+            labels.close()
 
     def test_what_it_cannot_stream_is_named(self):
         m = _model()
-        self.assertIsNone(stream.cannot(m, "linear"))
-        self.assertIn("linear", stream.cannot(m, "nearest"))
-        self.assertIn("linear", stream.cannot(m, ("nearest", "linear", "linear")))
+        self.assertIsNone(stream.cannot(m))
         m.transpose_forward = (2, 0, 1)
-        self.assertIn("transposed", stream.cannot(m, "linear"))
+        self.assertIn("transposed", stream.cannot(m))
         m = _model()
         m.fold_params = [None, None]
-        self.assertIn("2 folds", stream.cannot(m, "linear"))
+        self.assertIn("2 folds", stream.cannot(m))
+        self.assertIn("sliding window", stream.cannot(object()))
+
+    def test_the_backend_is_the_whole_fields_and_not_the_slabs(self):
+        asked = []
+        real = stream.backends.select
+
+        def select(name, device, logits_shape, out_shape, **kw):
+            asked.append((logits_shape, out_shape))
+            return real(name, device, logits_shape, out_shape, **kw)
+        dst = Grid((71, 16, 25), spacing=(1.0, 1.0, 1.0))
+        with mock.patch.object(stream.backends, "select", select):
+            labels = stream.Labels(K, SRC, dst, GRIDS["finer"][1], interp="linear", lut=LUT, paint=False,
+                                   out=torch.zeros(dst.shape, dtype=torch.uint8))
+            labels.put(torch.zeros(K, 29, *SRC[1:]))
+        self.assertEqual(asked, [((K, *SRC), (71, 16, 25))])
+
+
+GB = 10 ** 9
+
+
+class WhenAutoStreams(unittest.TestCase):
+    TORSO = {"K": 25, "shape": (473, 333, 333), "depth": 128}         # one part of ts.v2:total
+    RING, WHOLE = (26 * n * 333 * 333 * 2 for n in (128, 473))
+
+    def test_never_on_a_cpu_nor_where_the_ring_is_no_smaller(self):
+        self.assertFalse(stream.choose(device=torch.device("cpu"), **self.TORSO)[0])
+        with mock.patch.object(N, "device_budget_bytes", lambda d: 100 * GB):
+            for n in (100, 128, 180):                                 # shorter, equal, and not enough longer
+                ok, why = stream.choose(device=torch.device("cuda"), **{**self.TORSO, "shape": (n, 333, 333)})
+                self.assertFalse(ok)
+                self.assertIn("saves nothing", why)
+
+    def test_on_a_card_the_ring_and_a_margin_must_fit(self):
+        need = self.RING + 2 * stream.BLOCK_BYTES
+        for held, margin in ((0, GB // 2), (8 * GB, 2 * GB)):
+            for free, want in ((need + margin, True), (need + margin - 1, False)):
+                with mock.patch.object(N, "device_budget_bytes", lambda d: free), \
+                        mock.patch.object(N, "device_working_set_bytes", lambda d: held):
+                    ok, why = stream.choose(device=torch.device("cuda"), **self.TORSO)
+                self.assertEqual(ok, want, why)
+                self.assertIn("128 of 473 planes", why)
+        with mock.patch.object(N, "device_budget_bytes", lambda d: None):
+            self.assertFalse(stream.choose(device=torch.device("cuda"), **self.TORSO)[0])
+
+    def test_on_unified_memory_only_metals_ceiling_refuses(self):
+        need = self.RING + 2 * stream.BLOCK_BYTES
+        with mock.patch.object(torch.backends.mps, "is_available", lambda: True), \
+                mock.patch.object(N, "device_budget_bytes", lambda d: 0):     # a host under pressure
+            for left, want in ((need, True), (need - 1, False)):
+                with mock.patch.object(N, "metal_ceiling_left_bytes", lambda: left):
+                    self.assertEqual(stream.choose(device=torch.device("mps"), **self.TORSO)[0], want)
+
+    def _run(self, fits, streams, *, accumulate="auto", sink=True):
+        m, x, blocks = _model(), _volume((40, 6, 10)), _Blocks(3)
+        want = _whole(m, x)
+        m.accumulate = accumulate
+        with mock.patch.object(N, "choose_accumulate", lambda *a, **k: (fits, "the policy")), \
+                mock.patch.object(stream, "choose", lambda **k: (streams, "the ring")):
+            got = m.predict_logits(x, **({"sink": blocks} if sink else {}))
+        self.assertTrue(torch.equal(torch.cat(blocks.got, 1) if got is None else got.cpu(), want))
+        return got is None, m.accumulate_choice
+
+    def test_auto_streams_only_when_the_whole_does_not_fit_and_the_ring_does(self):
+        self.assertFalse(self._run(True, True)[0])
+        self.assertFalse(self._run(False, False)[0])
+        streamed, choice = self._run(False, True)
+        self.assertTrue(streamed)
+        self.assertEqual(choice["where"], "stream")
+        self.assertIn("the policy; streamed: the ring", choice["why"])
+
+    def test_streaming_does_not_change_the_batch(self):
+        """On CUDA the batch moves labels, so the ring's room must not raise it."""
+        for held in (GB // 100, 4 * GB):
+            asked = {}
+            for how in ("device", "stream"):
+                m = _model()
+                m.accumulate, m.batch_size = how, "auto"
+                real = N.choose_batch
+
+                def spy(policy, **k):
+                    k.update(device=torch.device("cuda"), held_bytes=held, budget_bytes=9 * GB)
+                    asked[how] = k["accumulator_bytes"], real(policy, **k)
+                    return 1, "test"
+                with mock.patch.object(N, "choose_batch", spy), \
+                        mock.patch.object(N, "choose_accumulate", lambda *a, **k: (True, "test")):
+                    m.predict_logits(_volume((40, 6, 10)), sink=_Blocks(3))
+            self.assertEqual(asked["device"], asked["stream"])
+            self.assertEqual(asked["stream"][0], (K + 1) * 40 * 6 * 10 * 2)
+
+    def test_a_named_placement_is_kept_and_no_sink_is_no_stream(self):
+        self.assertFalse(self._run(False, True, accumulate="host")[0])
+        self.assertFalse(self._run(False, True, sink=False)[0])
+        self.assertTrue(self._run(True, False, accumulate="stream")[0])
+
+
+class OutOfMemory(unittest.TestCase):
+    """The step from the device to the host goes by way of the ring."""
+
+    def _run(self, failing, *, accumulate="device", batch=1, shape=(40, 6, 10)):
+        m, x, sink = _model(batch=batch), _volume(shape), _Blocks(3)
+        want = _whole(m, x)
+        m.accumulate, tried = accumulate, []
+
+        def attempt(real, name):
+            def run(*a, **k):
+                b = k.get("batch", 1)
+                tried.append((name(a), b))
+                if (name(a), b) in failing:
+                    if name(a) == "stream":
+                        sink.put(torch.zeros(1))              # part-way
+                    raise RuntimeError("MPS backend out of memory")
+                return real(*a, **k)
+            return run
+        with mock.patch.object(N, "choose_accumulate", lambda p, **k: (p == "device", "test")), \
+                mock.patch.object(m, "_accumulate", attempt(m._accumulate, lambda a: "device" if a[3] else "host")), \
+                mock.patch.object(stream, "accumulate", attempt(stream.accumulate, lambda a: "stream")), \
+                warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            got = m.predict_logits(x, sink=sink)
+        self.assertTrue(torch.equal(torch.cat(sink.got, 1) if got is None else got, want))
+        return tried, m.accumulate_choice, sink
+
+    def test_the_device_then_the_ring_then_the_host(self):
+        tried, choice, sink = self._run({("device", 1)})
+        self.assertEqual(tried, [("device", 1), ("stream", 1)])
+        self.assertIn("streamed after an out-of-memory fallback", choice["why"])
+        tried, choice, sink = self._run({("device", 1), ("stream", 1)})
+        self.assertEqual(tried, [("device", 1), ("stream", 1), ("host", 1)])
+        self.assertFalse(choice["on_device"])
+        self.assertEqual(sink.got, [])                        # let go before the retry
+
+    def test_a_batch_is_lowered_first_and_a_stream_stays_one(self):
+        self.assertEqual(self._run({("device", 3)}, batch=3)[0], [("device", 3), ("device", 1)])
+        self.assertEqual(self._run({("stream", 3)}, batch=3, accumulate="stream")[0],
+                         [("stream", 3), ("stream", 1)])
+
+    def test_autos_lowered_batch_streams_too_whatever_the_memory_reads_then(self):
+        with mock.patch.object(stream, "choose", mock.Mock(side_effect=[(True, "room"), (False, "none")])):
+            tried, choice, _ = self._run({("stream", 3)}, batch=3, accumulate="auto")
+        self.assertEqual(tried, [("stream", 3), ("stream", 1)])
+        self.assertIn("batch 3 ran out of memory", choice["why"])
+
+    def test_a_ring_as_deep_as_the_volume_is_passed_over(self):
+        self.assertEqual(self._run({("device", 1)}, shape=(8, 11, 17))[0], [("device", 1), ("host", 1)])
+
+
+@pytest.fixture(scope="module")
+def tiny(tmp_path_factory):
+    """A real (tiny, random) nnU-Net folder, and a CT whose model grid is several patches long."""
+    pytest.importorskip("dynamic_network_architectures")
+    import SimpleITK as sitk
+    from test_multifold_surgery import make_model_folder
+    folder = make_model_folder(tmp_path_factory.mktemp("tiny"), folds=(0, 1))
+    zyx = np.random.default_rng(5).normal(40.0, 60.0, (41, 30, 36)).astype(np.float32)
+    ct = sitk.GetImageFromArray(zyx)
+    ct.SetSpacing((0.8, 0.8, 1.4))
+    return folder, ct
+
+
+@pytest.mark.parametrize("device", device_names())
+@pytest.mark.parametrize("options", [{}, {"interp": "nearest"}, {"envelope_mm": 5.0}], ids=str)
+def test_segment_gives_the_same_labels_and_says_where_they_accumulated(options, device, tiny):
+    import haversack
+    from haversack.ranked import RankedSpec
+    folder, ct = tiny
+    runs, fields = {}, {}
+    dtype = "fp32" if device == "cpu" else "fp16"            # see the host accumulator's test above
+    for how in ("device", "stream", "host"):
+        runs[how] = haversack.segment(ct, str(folder), device=device, dtype=dtype, accumulate=how, **options,
+                                      probabilities=RankedSpec(sink=lambda part, code, h=how: fields.update({h: code})))
+    where = {h: r.provenance["models"][0]["accumulate"] for h, r in runs.items()}
+    assert where == {"device": "host" if device == "cpu" else "device", "stream": "stream", "host": "host"}
+    for how in ("stream", "host"):
+        np.testing.assert_array_equal(runs[how].array, runs["device"].array)
+        np.testing.assert_array_equal(fields[how].ranks, fields["device"].ranks)
+        assert fields[how].meta == fields["device"].meta
+    assert len(np.unique(runs["stream"].array)) == 3
+    assert not [d for d in runs["stream"].provenance["deviations"] if "stream" in str(d)]
+
+
+def test_an_ensemble_asked_to_stream_runs_as_auto_and_says_so(tiny):
+    import haversack
+    folder, ct = tiny
+    got = haversack.segment(ct, str(folder), folds=(0, 1), device="cpu", dtype="fp32", accumulate="stream")
+    want = haversack.segment(ct, str(folder), folds=(0, 1), device="cpu", dtype="fp32")
+    np.testing.assert_array_equal(got.array, want.array)
+    (d,) = [d for d in got.provenance["deviations"] if d["what"] == "accumulator placement"]     # said once
+    assert (d["requested"], d["effective"]) == ("stream", "auto") and "ensemble of 2 folds" in d["why"]
+
+
+def test_a_requested_stream_that_fell_back_to_the_host_says_so(tiny):
+    import haversack
+    folder, ct = tiny
+    want = haversack.segment(ct, str(folder), device="cpu", dtype="fp32", accumulate="host")
+    with mock.patch.object(stream, "accumulate", mock.Mock(side_effect=RuntimeError("out of memory"))), \
+            warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        got = haversack.segment(ct, str(folder), device="cpu", dtype="fp32", accumulate="stream")
+    np.testing.assert_array_equal(got.array, want.array)
+    (d,) = [d for d in got.provenance["deviations"] if d["what"] == "accumulator placement"]
+    assert (d["requested"], d["effective"]) == ("stream", "host") and "out of memory" in d["why"]

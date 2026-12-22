@@ -204,12 +204,3 @@ def test_host_available_works_on_linux_without_psutil(monkeypatch):
     import platform
     if platform.system() == "Linux":
         assert got is not None and got > 0
-
-
-def test_auto_never_streams():
-    """Streamed labels are the rank field's, not the logits': no machine's free memory may pick them."""
-    from unittest import mock
-    with mock.patch("haversack.network.device_budget_bytes", return_value=1):
-        for device in (MPS, torch.device("cuda")):
-            on_device, why = choose_accumulate("auto", device=device, K=118, shape=(473, 333, 333))
-            assert on_device is False and "stream" not in why

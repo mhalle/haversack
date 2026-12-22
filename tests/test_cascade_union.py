@@ -246,3 +246,29 @@ def test_provenance_names_all_three_models(tmp_path, monkeypatch):
     b = _Part(RIBS._props, cover=(slice(0, 2), slice(None), slice(None)))
     res, _ = _run(tmp_path, monkeypatch, [crop, a, b], _spec())
     assert [m["weights"] for m in res.provenance["models"]] == ["1", "2", "3"]
+
+
+class _Streamed(_Part):
+    """The same part, whose scores go to the sink three planes at a time (haversack.stream)."""
+
+    streams, fold_params, transpose_forward = True, [None], (0, 1, 2)
+
+    def predict_logits(self, crop, report=None, sink=None):
+        import torch
+        self.accumulate_choice = {"on_device": True, "why": "test", "where": "stream"}
+        for block in torch.split(super().predict_logits(crop), 3, 1):
+            sink.put(block)
+        sink.close()
+
+
+def test_streamed_parts_paint_as_whole_ones_do(tmp_path, monkeypatch):
+    b_cover = (slice(0, 2), slice(None), slice(1, None))
+    runs = []
+    for part in (_Part, _Streamed):
+        crop = _Crop()
+        a, b = part(ORGANS._props, cover=(slice(None),) * 3), part(RIBS._props, cover=b_cover)
+        res, _ = _run(tmp_path, monkeypatch, [crop, a, b], _spec(), interp="linear")
+        runs.append(res)
+    np.testing.assert_array_equal(runs[1].array, runs[0].array)
+    assert set(np.unique(runs[1].array)) == {0, 1, 2}
+    assert [m.get("accumulate") for m in runs[1].provenance["models"]][1:] == ["stream", "stream"]

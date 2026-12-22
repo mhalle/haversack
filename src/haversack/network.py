@@ -13,8 +13,9 @@ from .errors import ModelNotFound, UnsupportedModel
 from .shuffleup import surgered_state, swap_transposed
 
 DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
-#: "stream" is the prototype of haversack.stream: never chosen by "auto", and what cannot be
-#: streamed is placed as "auto" places it
+#: "stream" holds a ring one patch deep and restores as it goes (haversack.stream); "auto" takes it
+#: where the whole accumulator does not fit on the device, and what cannot be streamed is placed
+#: as "auto" places it
 ACCUMULATE = ("auto", "device", "host", "stream")
 
 # Fallback reserve for weights + one patch's activations when nothing has been measured yet,
@@ -88,6 +89,17 @@ def host_available_bytes() -> int | None:
         return None
 
 
+def metal_ceiling_left_bytes() -> int:
+    """What Metal would still let this process allocate: its recommended maximum (scaled by
+    PYTORCH_MPS_HIGH_WATERMARK_RATIO, which is what caps allocations) less what the driver holds.
+    A ceiling, not availability: see :func:`device_budget_bytes`."""
+    import os
+    rec = float(torch.mps.recommended_max_memory())
+    ratio = os.environ.get("PYTORCH_MPS_HIGH_WATERMARK_RATIO")
+    cap = rec * float(ratio) if ratio else rec
+    return int(max(0.0, cap - torch.mps.driver_allocated_memory()))
+
+
 def device_budget_bytes(device: torch.device, *, host_headroom_gb: float = 3.0,
                         unified_fraction: float = 0.5) -> int | None:
     """Allocatable bytes for a big buffer on ``device`` right now, or None if unknown.
@@ -102,7 +114,6 @@ def device_budget_bytes(device: torch.device, *, host_headroom_gb: float = 3.0,
     PYTORCH_MPS_HIGH_WATERMARK_RATIO, which is what actually caps allocations) and what the
     host can spare, keeping ``host_headroom_gb`` for everything else.
     """
-    import os
     # "or None if unknown" includes "this backend is not present on this machine": a budget
     # query must not raise just because a caller named a device the host does not have.
     if device.type == "cuda":
@@ -112,10 +123,7 @@ def device_budget_bytes(device: torch.device, *, host_headroom_gb: float = 3.0,
         return int(free)
     if device.type != "mps" or not torch.backends.mps.is_available():
         return None
-    rec = float(torch.mps.recommended_max_memory())
-    ratio = os.environ.get("PYTORCH_MPS_HIGH_WATERMARK_RATIO")
-    cap = rec * float(ratio) if ratio else rec
-    device_left = max(0.0, cap - torch.mps.driver_allocated_memory())
+    device_left = metal_ceiling_left_bytes()
     host = host_available_bytes()
     if host is None:
         return int(device_left)
@@ -564,8 +572,11 @@ class TorchModel:
         return window_tiles(extent_zyx, self.patch, self.transpose_forward,
                             self.predictor.tile_step_size)
 
+    #: the scores can go to a ``sink`` as they are finished (haversack.stream)
+    streams = True
+
     @torch.inference_mode()
-    def predict_logits(self, x: torch.Tensor, *, report=None) -> torch.Tensor:
+    def predict_logits(self, x: torch.Tensor, *, report=None, sink=None) -> torch.Tensor | None:
         """``(C, Z, Y, X)`` preprocessed float tensor -> ``(K, Z, Y, X)`` logits (fp16).
 
         The accumulator's placement follows ``self.accumulate`` and the device's free
@@ -575,6 +586,10 @@ class TorchModel:
         ``report`` is an optional :class:`~haversack.progress.Reporter`; it is ticked once per patch,
         which is both the progress granularity and the only point a run can be cancelled. It is
         passed in rather than held on the model, because models are shared through the cache.
+
+        ``sink`` (a :class:`haversack.stream.Sink`) lets the placement policy stream: finished
+        planes then go to it and None is returned. Only for a model :func:`haversack.stream.cannot`
+        has nothing against; without one the logits are always returned whole.
         """
         from acvl_utils.cropping_and_padding.padding import pad_nd_image
 
@@ -589,7 +604,10 @@ class TorchModel:
         total = None
         for i in range(len(self.fold_params)):
             self._load_fold(i)
-            acc = self._sliding_window_with_fallback(padded, slicers, report=report)
+            acc = self._sliding_window_with_fallback(padded, slicers, report=report, sink=sink,
+                                                     revert=tuple(revert[1:]))
+            if acc is None:
+                return None                         # streamed: ``cannot`` allows one fold, untransposed
             total = acc if total is None else total.add_(acc)
         if len(self.fold_params) > 1:
             total /= len(self.fold_params)
@@ -607,10 +625,15 @@ class TorchModel:
         pred *= self.gaussian
         return pred
 
-    def _sliding_window_with_fallback(self, padded: torch.Tensor, slicers, *, report=None) -> torch.Tensor:
+    def _sliding_window_with_fallback(self, padded: torch.Tensor, slicers, *, report=None, sink=None,
+                                      revert=None) -> torch.Tensor | None:
         """:meth:`_sliding_window`, stepped down when it runs out of memory with the accumulator on
         the device: a batch above 1 is retried at 1 on the device, and batch 1 with the
-        accumulator on the host. A forced ``"device"`` falls back the same way.
+        accumulator on the host - by way of a ring, where there is a ``sink`` and the ring is
+        smaller. A forced ``"device"`` falls back the same way.
+
+        A retry after a streamed attempt paints again from the first slice. Slices that attempt had
+        painted are painted over with the same model's scores, whichever way they accumulate.
 
         **Each retry runs after the ``except`` block, never inside it.** While an exception is
         handled, its traceback references every frame between here and the failed allocation, and
@@ -634,7 +657,9 @@ class TorchModel:
             # this attempt's choices, not the previous volume's: the model is shared through the cache
             self.accumulate_choice = self.batch_choice = None
             try:
-                return self._sliding_window(padded, slicers, report=report, **retry)
+                if sink is None:
+                    return self._sliding_window(padded, slicers, report=report, **retry)
+                return self._sliding_window(padded, slicers, report=report, sink=sink, revert=revert, **retry)
             except RuntimeError as e:          # torch.OutOfMemoryError is one; MPS raises a bare RuntimeError
                 on_device = bool(self.accumulate_choice and self.accumulate_choice["on_device"])
                 if not on_device or "memory" not in str(e).lower():
@@ -643,9 +668,13 @@ class TorchModel:
                         e.add_note(f"haversack: this was a retry - an earlier attempt ran out of memory at {f}")
                     raise
                 batch = self.batch_choice["batch"] if self.batch_choice else 1
+                streamed = self.accumulate_choice.get("where") == "stream"
                 oom = " ".join(str(e).split())
-                failed.append(f"batch {batch}, accumulator on {self.device}: {oom}")
-            # `e` is unbound here, and the failed attempt's tensors are garbage with it
+                failed.append(f"batch {batch}, {'streamed' if streamed else 'accumulator'} on {self.device}: {oom}")
+            # `e` is unbound here, and the failed attempt's tensors are garbage with it - but for
+            # what the sink kept of the last block
+            if sink is not None:
+                sink.reset()
             if self.device.type == "mps":
                 torch.mps.empty_cache()
             elif self.device.type == "cuda":
@@ -653,19 +682,29 @@ class TorchModel:
             if batch > 1:
                 warnings.warn(f"batch {batch} ran out of memory on {self.device} ({oom}); retrying at batch 1",
                               stacklevel=2)
-                retry = {"batch": 1, "reason": f"batch 1: batch {batch} ran out of memory ({oom})"}
+                retry = {"batch": 1, "reason": f"batch 1: batch {batch} ran out of memory ({oom})",
+                         **({"force_stream": True} if streamed else {})}
+            elif not streamed and sink is not None and int(self.patch[0]) < int(padded.shape[1]):
+                warnings.warn(f"on-device accumulation ran out of memory ({oom}); streaming instead", stacklevel=2)
+                retry = {"force_stream": True, "batch": 1,
+                         "reason": f"streamed after an out-of-memory fallback ({'; '.join(failed)})"}
             else:
                 warnings.warn(f"on-device accumulation ran out of memory ({oom}); falling back to host", stacklevel=2)
                 retry = {"force_host": True,
                          "reason": f"forced host after an out-of-memory fallback ({'; '.join(failed)})"}
 
     def _sliding_window(self, padded: torch.Tensor, slicers, *, force_host: bool = False,
-                        batch: int | None = None, reason: str = "", report=None) -> torch.Tensor:
+                        batch: int | None = None, reason: str = "", report=None, sink=None, revert=None,
+                        force_stream: bool = False) -> torch.Tensor | None:
         """Placement is decided after the *first* patch has run, from what the network actually
         holds on the device - no extra compute, and no guessing at an activation reserve that
         varies 2 GB between models.
 
-        ``force_host`` and ``batch`` are the out-of-memory fallback's overrides of the two
+        With a ``sink`` the policy may also stream, and None is returned: always where it is
+        ``"stream"``, and under ``"auto"`` where the whole accumulator does not fit but the ring does
+        (:func:`haversack.stream.choose`).
+
+        ``force_host``, ``force_stream`` and ``batch`` are the out-of-memory fallback's overrides of the
         policies, and ``reason`` is recorded in place of the policy's why (see
         :meth:`_sliding_window_with_fallback`)."""
         K, shape = self.K, padded.shape[1:]
@@ -679,19 +718,39 @@ class TorchModel:
         else:
             on_device, why = choose_accumulate(self.accumulate, device=self.device, K=K, shape=shape,
                                                activation_reserve_gb=self.activation_reserve_gb, measured=True)
-        self.accumulate_choice = {"on_device": on_device, "why": why}
+        streamed = False
+        if sink is not None and not force_host:
+            from . import stream
+            if force_stream or self.accumulate == "stream":
+                streamed, why = True, reason or f"requested: {stream.choose(**self._ring(shape))[1]}"
+            elif self.accumulate == "auto" and not on_device:
+                streamed, swhy = stream.choose(**self._ring(shape))
+                why = f"{why}; {'streamed' if streamed else 'not streamed'}: {swhy}"
+            on_device = on_device or streamed
+        self.accumulate_choice = {"on_device": on_device, "why": why, **({"where": "stream"} if streamed else {})}
         held = device_working_set_bytes(self.device)
         budget = device_budget_bytes(self.device) if on_device else None
         n = 1
         for d in shape:
             n *= int(d)
+        # The whole accumulator's bytes even when streaming, though a ring leaves room for more: on
+        # CUDA a batch of 4 and a batch of 1 give scores that differ in their last bits (0.0036 % of
+        # a torso's labels, A10, 2026-12-21), so a batch chosen for the ring would make streaming
+        # change results. Where "auto" streams, this always answers 1, the host path's batch.
         if batch is not None and on_device:
             b, bwhy = batch, reason
         else:
             b, bwhy = choose_batch(self.batch_size, device=self.device, on_device=on_device, held_bytes=held,
                                    budget_bytes=budget, accumulator_bytes=(K + 1) * n * 2)
         self.batch_choice = {"batch": b, "why": bwhy}
+        if streamed:
+            stream.accumulate(self, padded, slicers, first, sink, revert, batch=b, report=report)
+            return None
         return self._accumulate(padded, slicers, first, on_device, batch=b, report=report)
+
+    def _ring(self, shape) -> dict:
+        return {"device": self.device, "K": self.K, "shape": tuple(int(n) for n in shape),
+                "depth": int(self.patch[0])}
 
     @torch.inference_mode()
     def _accumulate(self, padded: torch.Tensor, slicers, first: list[torch.Tensor], on_device: bool,

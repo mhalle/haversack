@@ -12,7 +12,7 @@ from .envelope import (Envelope, at_least, body_mask, body_threshold, envelope_m
                        envelope_of, margin_in_voxels, worth_cropping)
 from .frame import Frame
 from .mapping import Mapping
-from . import backends
+from . import backends, stream
 from .restore import to_labels
 from .network import TorchModel, available_folds
 from .tasks import (ModelNotFound, TaskCatalog, TaskSpec, _resolve_spec, array_axis,
@@ -280,7 +280,9 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
     them every time - the difference between a script and a server.
 
     ``accumulate`` picks where the sliding-window accumulator lives: ``"auto"`` (from the
-    device's free memory), ``"device"`` (fastest, needs headroom), ``"host"``.
+    device's free memory), ``"device"`` (fastest, needs headroom), ``"host"``, or ``"stream"``: hold
+    only the slices still being summed and restore labels as they finish (:mod:`haversack.stream`),
+    which ``"auto"`` also does where the whole accumulator does not fit. Streaming changes no label.
 
     Returns a :class:`~haversack.result.Segmentation`: ``.labels`` is the label volume as a SimpleITK
     image in the *input's* orientation on the requested grid (``"input"`` = the input grid, a number =
@@ -563,6 +565,12 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
         prov.setdefault("restore_separate_z", {})[str(weights)] = {"axis": axis, "interp": list(how)}
         return how
 
+    def note_deviation(*what):
+        from .result import deviation
+        d = deviation(*what)
+        if d not in prov["deviations"]:
+            prov["deviations"].append(d)
+
     def predict_into(model, x, frame, ogrid, env, *, lut, paint, out, part="", weights=None,
                      restore=None, label_task=None, role=None):
         # tripwire: `x` must carry THIS model's normalization. Several models share one resample,
@@ -581,42 +589,34 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
         mapping = frame.mapping(ogrid)
         if not env.is_whole():
             mapping = mapping >> Mapping((1.0, 1.0, 1.0), tuple(-float(v) for v in env.start))
-        if accumulate == "stream":
-            from . import stream
-            from .result import deviation
-            why = stream.cannot(model, how)
-            d = (deviation("restore source", "logits", "rank field",
-                           'accumulate="stream": the logits were encoded slab by slab and never held')
-                 if why is None else deviation("accumulator placement", "stream", "auto", why))
-            if d not in prov["deviations"]:
-                prov["deviations"].append(d)
-            if why is None:
-                from .ranked import CLIP, DEFAULT_DEPTH
-                spec_ = probabilities
-                code, budget = stream.encode(model, crop, depth=spec_.depth if spec_ else DEFAULT_DEPTH,
-                                             clip=spec_.clip if spec_ else CLIP, report=report)
-                stream.restore(code, ogrid, mapping, lut=lut, paint=paint, out=out)
-                if probabilities is not None:
-                    emit_probabilities(model, code, frame, env, lut=lut, part=part, weights=weights,
-                                       label_task=label_task, role=role, budget=budget)
-                if device in ("cuda", "mps"):
-                    (torch.cuda if device == "cuda" else torch.mps).empty_cache()
-                return
-        logits = model.predict_logits(crop, report=report).to(device)
-        if probabilities is not None:
-            emit_probabilities(model, logits, frame, env, lut=lut, part=part, weights=weights,
-                               label_task=label_task, role=role)
-        choice = backends.select("auto", logits.device, tuple(logits.shape), tuple(ogrid.shape))
+        why, sink = stream.cannot(model), None
+        if why is None:
+            # the placement policy may hand the scores over as they are finished instead of holding
+            # them all: the labels are the same, voxel for voxel
+            sink = stream.Sink(stream.Labels(model.K, crop.shape[1:], ogrid, mapping, interp=how, lut=lut,
+                                             paint=paint, out=out), probabilities)
+        elif accumulate == "stream":
+            note_deviation("accumulator placement", "stream", "auto", why)
+        logits = model.predict_logits(crop, report=report, **({"sink": sink} if sink is not None else {}))
+        if logits is None:
+            choice = sink.labels.choice
+            if probabilities is not None:
+                emit_probabilities(model, sink.code, frame, env, lut=lut, part=part, weights=weights,
+                                   label_task=label_task, role=role, budget=sink.budget)
+        else:
+            logits = logits.to(device)
+            if probabilities is not None:
+                emit_probabilities(model, logits, frame, env, lut=lut, part=part, weights=weights,
+                                   label_task=label_task, role=role)
+            choice = backends.select("auto", logits.device, tuple(logits.shape), tuple(ogrid.shape))
         if choice.fallback:
             # the fused kernel cannot address this field, so the slower torch backend restores
             # it; before 2026-09-11 the Triton kernel's refusal failed the whole run instead
             report.stage("restore", f"torch backend: {choice.fallback}")
-            from .result import deviation
-            d = deviation("restore backend", "auto", "torch", choice.fallback)
-            if d not in prov["deviations"]:                 # parts on one grid say it once
-                prov["deviations"].append(d)
-        to_labels(logits, ogrid, mapping, interp=how, outside="background", lut=lut, paint=paint,
-                  out=out, backend=choice.name)
+            note_deviation("restore backend", "auto", "torch", choice.fallback)   # parts on one grid say it once
+        if logits is not None:
+            to_labels(logits, ogrid, mapping, interp=how, outside="background", lut=lut, paint=paint,
+                      out=out, backend=choice.name)
         if device == "cuda":
             torch.cuda.synchronize()
         elif device == "mps":
@@ -667,9 +667,11 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
             for m in prov["models"]:                 # the effective placement, per model
                 if m["weights"] == str(wid):
                     m["accumulate"] = where
-            if accumulate == "device" and where == "host":
+            # a placement asked for by name and not given; a model that cannot stream said so already
+            if accumulate == "device" and where != "device" or accumulate == "stream" and where == "host" \
+                    and stream.cannot(model) is None:
                 from .result import deviation
-                prov["deviations"].append(deviation("accumulator placement", "device", "host",
+                prov["deviations"].append(deviation("accumulator placement", accumulate, where,
                                                     model.accumulate_choice.get("why", "")))
             T[f"network:{key}"] = time.perf_counter() - t
             models.release(model)

@@ -14,8 +14,8 @@ workspace it lives in; the API is documented in the docstrings.
   Macs anymore, so an Intel Mac cannot run it.
 - **Python 3.12 to 3.14** (CI runs 3.12 and 3.14; the Modal images run 3.12).
 - **Memory:** 16 GB runs every task. The 3 mm `total_fast` task is comfortable; whole-body
-  `total` at 1.5 mm fits (the sliding-window accumulator moves to host memory when the GPU
-  budget is short) but takes about 25 minutes on an M2. More memory means the accumulator
+  `total` at 1.5 mm fits (when the GPU budget is short, class scores are held only for the
+  slices still being computed) but takes about 25 minutes on an M2. More memory means the accumulator
   stays on the GPU and the run is faster; nothing is hard-coded to a laptop.
 - About **1.1 GB** of packages (torch is most of it), plus model weights: 160 MB for
   `total_fast`, 1.1 GB for MRSegmentator, a few hundred MB per TotalSegmentator part.
@@ -204,7 +204,7 @@ Useful options:
 | `--dtype fp16|bf16|fp32` | default `fp16` (the network runs fp16 on MPS) |
 | `--envelope 20` | restrict inference to the body plus this margin in mm: up to half the patches on a CT with air around the body, but not the same labels (cropping re-tiles the sliding window; on a chest CT `total_fast` moved 0.45 % of voxels). Default `0`, the whole volume, as upstream runs it; `envelope_mm=0` means the same in Python and on the server |
 | `--allow-transpose` | run a model whose plans permute the axes; refused by default |
-| `--accumulate device|host` | force the sliding-window accumulator's placement; `auto` decides from free memory |
+| `--accumulate device|host|stream` | force where the sliding window's class scores are held: all on the GPU, all in host memory, or (`stream`) only for the slices still being computed, with labels restored as slices finish. `auto` decides from free memory: the GPU if everything fits, else `stream`, else the host |
 
 `haversack --version` prints the release. Shell completion is click's: one line in the shell's
 startup file and commands, options and task names complete on Tab:
