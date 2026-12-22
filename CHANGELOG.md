@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- **rankfield v0.3.12 and feldglas v0.2.8 pinned.** rankfield 0.3.12 runs the encoder's
+  selection step on CUDA as one Triton kernel, as it already did on Metal. Storing a task's rank
+  field on a CUDA GPU is faster: on an A10, about 1.1-1.4 s for a 25-class part of a torso CT,
+  against about 2.7 s before. The stored bytes are the same, so cached results stay valid.
+  feldglas 0.2.8 changes only its rankfield pin, which must match haversack's.
+
 ## [0.17.0] - 2026-12-21
 
 haversack on **nnU-Net 2.9**, and the first steps of driving it from another program: a run's
