@@ -367,9 +367,10 @@ def _command_line() -> click.Group:
             click.Option(['--dtype'], type=click.Choice(['fp16', 'bf16', 'fp32']), default='fp16',
                          help=('network precision on the nnU-Net path (fp16 runs on MPS; an '
                                'explicit choice is never lowered)')),
-            click.Option(['--accumulate'], type=click.Choice(['auto', 'device', 'host']), default='auto',
+            click.Option(['--accumulate'], type=click.Choice(['auto', 'device', 'host', 'stream']), default='auto',
                          help=('sliding-window accumulator placement: auto (from free device '
-                               'memory), device (fastest, needs headroom), host')),
+                               'memory), device (fastest, needs headroom), host, or stream (experimental: '
+                               'the labels come from a rank field encoded slab by slab)')),
             click.Option(['--batch-size'], default='auto',
                          help='patches per forward pass: auto, or an int'),
             click.Option(['--envelope'], type=float, default=0.0,

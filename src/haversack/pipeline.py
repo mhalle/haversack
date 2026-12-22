@@ -475,7 +475,7 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
     crop_runs = [0]
 
     def emit_probabilities(model, logits, frame, env, *, lut, part, weights=None, label_task=None,
-                           role=None):
+                           role=None, budget=None):
         """Encode this part's output distribution while the logits are still here.
 
         Between the network and the restore is the only moment they exist, so this costs
@@ -514,7 +514,8 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
         # the encoder's slab, sized from this device's free memory now: machine-dependent but
         # byte-neutral, so it is recorded beside the accumulator placement, not as a deviation
         from .network import ranked_encode_budget
-        budget = ranked_encode_budget(logits.device)
+        if budget is None:                    # else the logits were streamed, and are a field already
+            budget = ranked_encode_budget(logits.device)
         for m in prov["models"]:
             if m["weights"] == str(weights):
                 m["ranked_encode_budget_bytes"] = budget
@@ -574,16 +575,37 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
                 f"(input {stamped!r}, model {normalization_fingerprint(model)!r}). Normalization "
                 "is per-model; share the resampled grid, not the normalized array.")
         crop = x[(slice(None), *env.slices)] if not env.is_whole() else x
+        how = restore or interp
+        if native_order and restore is None and interp == "linear":
+            how = nnunet_export_interp(model, ogrid, weights)
+        mapping = frame.mapping(ogrid)
+        if not env.is_whole():
+            mapping = mapping >> Mapping((1.0, 1.0, 1.0), tuple(-float(v) for v in env.start))
+        if accumulate == "stream":
+            from . import stream
+            from .result import deviation
+            why = stream.cannot(model, how)
+            d = (deviation("restore source", "logits", "rank field",
+                           'accumulate="stream": the logits were encoded slab by slab and never held')
+                 if why is None else deviation("accumulator placement", "stream", "auto", why))
+            if d not in prov["deviations"]:
+                prov["deviations"].append(d)
+            if why is None:
+                from .ranked import CLIP, DEFAULT_DEPTH
+                spec_ = probabilities
+                code, budget = stream.encode(model, crop, depth=spec_.depth if spec_ else DEFAULT_DEPTH,
+                                             clip=spec_.clip if spec_ else CLIP, report=report)
+                stream.restore(code, ogrid, mapping, lut=lut, paint=paint, out=out)
+                if probabilities is not None:
+                    emit_probabilities(model, code, frame, env, lut=lut, part=part, weights=weights,
+                                       label_task=label_task, role=role, budget=budget)
+                if device in ("cuda", "mps"):
+                    (torch.cuda if device == "cuda" else torch.mps).empty_cache()
+                return
         logits = model.predict_logits(crop, report=report).to(device)
         if probabilities is not None:
             emit_probabilities(model, logits, frame, env, lut=lut, part=part, weights=weights,
                                label_task=label_task, role=role)
-        mapping = frame.mapping(ogrid)
-        if not env.is_whole():
-            mapping = mapping >> Mapping((1.0, 1.0, 1.0), tuple(-float(v) for v in env.start))
-        how = restore or interp
-        if native_order and restore is None and interp == "linear":
-            how = nnunet_export_interp(model, ogrid, weights)
         choice = backends.select("auto", logits.device, tuple(logits.shape), tuple(ogrid.shape))
         if choice.fallback:
             # the fused kernel cannot address this field, so the slower torch backend restores
@@ -639,7 +661,8 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
             lut = _named_lut(model.K, spc) if remap is None else _lut(model.K, remap)
             predict_into(model, x, fr, og, env, lut=lut, paint=len(parts) > 1,
                          out=out, part=pname, weights=wid, restore=restore, label_task=spc.name)
-            where = "device" if model.accumulate_choice["on_device"] else "host"
+            where = model.accumulate_choice.get("where") or (
+                "device" if model.accumulate_choice["on_device"] else "host")
             report.stage("restore", f"{where} accumulator")
             for m in prov["models"]:                 # the effective placement, per model
                 if m["weights"] == str(wid):

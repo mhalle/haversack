@@ -32,7 +32,7 @@ SRC = _package_dir()
 KERNEL = {"grid", "mapping", "tables", "restore", "resample", "reference", "shuffleup",
           "ranked", "phantoms", "measure", "backends"}
 PIPELINE = {"io", "preprocess", "frame", "network", "pipeline", "cli", "tasks", "values", "envelope",
-            "weights_fetch", "trainers", "result", "cache", "segmenter", "weights", "progress", "job",
+            "stream", "weights_fetch", "trainers", "result", "cache", "segmenter", "weights", "progress", "job",
             "serve", "client", "modal_app", "sources", "ecosystems", "preview", "statistics",
             "schemas", "content", "objectcache", "inputstore", "inputs", "jobstore", "jobpolicy", "filelock", "fetchlib", "attribution", "cache_admin", "ranked_store", "ranked_build",
             "ranked_output", "ranked_compose", "view", "ranked_restore", "duckn_io", "input_copy", "input_stream",

@@ -13,7 +13,9 @@ from .errors import ModelNotFound, UnsupportedModel
 from .shuffleup import surgered_state, swap_transposed
 
 DTYPES = {"fp32": torch.float32, "fp16": torch.float16, "bf16": torch.bfloat16}
-ACCUMULATE = ("auto", "device", "host")
+#: "stream" is the prototype of haversack.stream: never chosen by "auto", and what cannot be
+#: streamed is placed as "auto" places it
+ACCUMULATE = ("auto", "device", "host", "stream")
 
 # Fallback reserve for weights + one patch's activations when nothing has been measured yet,
 # from E1/E2 on torch 2.13: fp16 nnU-Net, 112x112x128 patch, K=118 -> 4.3 GB driver-allocated;

@@ -86,7 +86,9 @@ def emit(spec, part, logits, /, *, memory_budget: int | None = None, **meta) -> 
     """
     if spec is None:
         return None
-    code = encode(logits, depth=spec.depth, clip=spec.clip, memory_budget=memory_budget)
+    # a run that streamed its logits (haversack.stream) has the field already
+    code = (logits if isinstance(logits, RankField)
+            else encode(logits, depth=spec.depth, clip=spec.clip, memory_budget=memory_budget))
     code.meta.update(meta)
     spec.sink(str(part), code)
     return code
