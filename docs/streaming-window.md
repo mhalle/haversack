@@ -81,6 +81,12 @@ One CT, `idc:a05fb365-dfd2-4116-ab8e-a7262d2c169c` (709 x 768 x 768, 418 million
 `total` and the stand-in on an A10; `total_fast` on an M2; and the stand-in with `auto` on an A10
 with 9 GB of its memory taken, where it streamed unasked.
 
+**Other scans** (2026-12-22): 15 more pairs of a scan and a task, 9 scans from 12 to 219 million voxels,
+CT and MR, slices of 0.8 to 5 mm, from `ts.v2`, `ts.v3`, `moose`, `mrsegmentator` and `totalvibe`, 8 on A10s
+and 7 on an M2. 0 voxels differ in all 15, and the rank fields of the 11 pairs where they were compared
+are identical. In 3 of them (`moose:clin_ct_ribs`, `totalvibe:body_regions`, `kidney_cysts`) the scan was no
+longer than a patch, so the ring held all of it and they say little about streaming.
+
 **A10 (24 GB)**, one run each, in one container per model, each mode asked for by name: with the card
 empty, all of these fit, and `auto` would have used `device`. *GPU memory* is the most torch reserved,
 restore included. The network column includes the restore when streaming.
