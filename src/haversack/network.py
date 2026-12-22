@@ -192,6 +192,14 @@ def ranked_encode_budget(device) -> int:
 CUDA_AUTO_BATCH = 4
 
 
+def accumulator_bytes(K: int, shape, bytes_per_element: int = 2) -> int:
+    """A sliding window's sums over ``shape``: ``K`` channels and the weight map."""
+    n = (int(K) + 1) * bytes_per_element
+    for d in shape:
+        n *= int(d)
+    return n
+
+
 def choose_batch(policy, *, device: torch.device, on_device: bool, held_bytes: int | None,
                  budget_bytes: int | None, accumulator_bytes: int) -> tuple[int, str]:
     """Patches per forward pass. An int is taken as given; ``"auto"`` decides from measurements.
@@ -245,10 +253,7 @@ def choose_accumulate(policy: str, *, device: torch.device, K: int, shape, bytes
     """
     if policy not in ACCUMULATE:
         raise ValueError(f"accumulate must be one of {ACCUMULATE}; got {policy!r}")
-    n = 1
-    for d in shape:
-        n *= int(d)
-    need = int((K + 1) * n * bytes_per_element)
+    need = accumulator_bytes(K, shape, bytes_per_element)
     if policy == "host":
         return False, f"forced host (accumulator would be {need / 1e9:.2f} GB)"
     if device.type == "cpu":
@@ -629,11 +634,11 @@ class TorchModel:
                                       revert=None) -> torch.Tensor | None:
         """:meth:`_sliding_window`, stepped down when it runs out of memory with the accumulator on
         the device: a batch above 1 is retried at 1 on the device, and batch 1 with the
-        accumulator on the host - by way of a ring, where there is a ``sink`` and the ring is
-        smaller. A forced ``"device"`` falls back the same way.
+        accumulator on the host - by way of a ring, where there is a ``sink`` and streaming holds
+        less. A forced ``"device"`` falls back the same way.
 
-        A retry after a streamed attempt paints again from the first slice. Slices that attempt had
-        painted are painted over with the same model's scores, whichever way they accumulate.
+        A retry after a streamed attempt starts from the first slice, on an output that
+        ``sink.reset`` has put back to what it was before the attempt.
 
         **Each retry runs after the ``except`` block, never inside it.** While an exception is
         handled, its traceback references every frame between here and the failed allocation, and
@@ -682,9 +687,8 @@ class TorchModel:
             if batch > 1:
                 warnings.warn(f"batch {batch} ran out of memory on {self.device} ({oom}); retrying at batch 1",
                               stacklevel=2)
-                retry = {"batch": 1, "reason": f"batch 1: batch {batch} ran out of memory ({oom})",
-                         **({"force_stream": True} if streamed else {})}
-            elif not streamed and sink is not None and int(self.patch[0]) < int(padded.shape[1]):
+                retry = {"batch": 1, "reason": f"batch 1: batch {batch} ran out of memory ({oom})"}
+            elif not streamed and sink is not None and self._streaming_saves(padded.shape[1:]):
                 warnings.warn(f"on-device accumulation ran out of memory ({oom}); streaming instead", stacklevel=2)
                 retry = {"force_stream": True, "batch": 1,
                          "reason": f"streamed after an out-of-memory fallback ({'; '.join(failed)})"}
@@ -730,23 +734,27 @@ class TorchModel:
         self.accumulate_choice = {"on_device": on_device, "why": why, **({"where": "stream"} if streamed else {})}
         held = device_working_set_bytes(self.device)
         budget = device_budget_bytes(self.device) if on_device else None
-        n = 1
-        for d in shape:
-            n *= int(d)
         # The whole accumulator's bytes even when streaming, though a ring leaves room for more: on
         # CUDA a batch of 4 and a batch of 1 give scores that differ in their last bits (0.0036 % of
         # a torso's labels, A10, 2026-12-21), so a batch chosen for the ring would make streaming
-        # change results. Where "auto" streams, this always answers 1, the host path's batch.
+        # change results. Where "auto" streams it stands in for the host path, which runs one patch
+        # at a time whatever batch was asked for, so it does too (2026-12-22).
         if batch is not None and on_device:
             b, bwhy = batch, reason
+        elif streamed and self.accumulate == "auto":
+            b, bwhy = 1, "batch 1: streamed in place of the host accumulator, whose batch is always 1"
         else:
             b, bwhy = choose_batch(self.batch_size, device=self.device, on_device=on_device, held_bytes=held,
-                                   budget_bytes=budget, accumulator_bytes=(K + 1) * n * 2)
+                                   budget_bytes=budget, accumulator_bytes=accumulator_bytes(K, shape))
         self.batch_choice = {"batch": b, "why": bwhy}
         if streamed:
             stream.accumulate(self, padded, slicers, first, sink, revert, batch=b, report=report)
             return None
         return self._accumulate(padded, slicers, first, on_device, batch=b, report=report)
+
+    def _streaming_saves(self, shape) -> bool:
+        from . import stream
+        return stream.saves(self.K, shape, int(self.patch[0]))
 
     def _ring(self, shape) -> dict:
         return {"device": self.device, "K": self.K, "shape": tuple(int(n) for n in shape),

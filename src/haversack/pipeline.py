@@ -282,7 +282,8 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
     ``accumulate`` picks where the sliding-window accumulator lives: ``"auto"`` (from the
     device's free memory), ``"device"`` (fastest, needs headroom), ``"host"``, or ``"stream"``: hold
     only the slices still being summed and restore labels as they finish (:mod:`haversack.stream`),
-    which ``"auto"`` also does where the whole accumulator does not fit. Streaming changes no label.
+    which ``"auto"`` also does where the whole accumulator does not fit. At the default
+    ``dtype`` and one batch size all of them give the same labels (``docs/streaming-window.md``).
 
     Returns a :class:`~haversack.result.Segmentation`: ``.labels`` is the label volume as a SimpleITK
     image in the *input's* orientation on the requested grid (``"input"`` = the input grid, a number =
@@ -516,7 +517,8 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
         # the encoder's slab, sized from this device's free memory now: machine-dependent but
         # byte-neutral, so it is recorded beside the accumulator placement, not as a deviation
         from .network import ranked_encode_budget
-        if budget is None:                    # else the logits were streamed, and are a field already
+        streamed = budget is not None         # the logits are a rank field already
+        if not streamed:
             budget = ranked_encode_budget(logits.device)
         for m in prov["models"]:
             if m["weights"] == str(weights):
@@ -540,7 +542,8 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
             **({"export": nnunet_resampling(model, "probabilities")} if native_order else {}),
             **({"task_postprocess": [dict(op) for op in spec.postprocess]} if spec.postprocess else {}),
             **({"role": role} if role else {}))
-        T[f"probabilities:{part}"] = time.perf_counter() - t
+        if not streamed:                      # else encoded while the network ran, inside `network:`
+            T[f"probabilities:{part}"] = time.perf_counter() - t
 
     def nnunet_export_interp(model, ogrid, weights):
         """The interpolation nnU-Net's export applies to this model's logits on the way to
@@ -592,7 +595,7 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
         why, sink = stream.cannot(model), None
         if why is None:
             # the placement policy may hand the scores over as they are finished instead of holding
-            # them all: the labels are the same, voxel for voxel
+            # them all: the labels are the device accumulator's, voxel for voxel
             sink = stream.Sink(stream.Labels(model.K, crop.shape[1:], ogrid, mapping, interp=how, lut=lut,
                                              paint=paint, out=out), probabilities)
         elif accumulate == "stream":

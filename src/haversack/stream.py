@@ -1,7 +1,7 @@
 """The sliding window as a stream of finished slices, so the class scores are never held whole.
 
 ``TorchModel.predict_logits`` holds every class's score at every voxel of the model grid at once:
-``(K + 1) x voxels x 2`` bytes, 2.6 GB for one 25-class part of ``ts.v2:total`` on a torso and
+``(K + 1) x voxels x 2`` bytes, 2.7 GB for one 25-class part of ``ts.v2:total`` on a torso and
 12.5 GB if one model held all 118 classes at 1.5 mm. Nothing after it needs them together. The
 tiles already run in order along the network's first axis, so once the last tile starting at or
 before a plane has been added, that plane is final; here a ring one patch deep holds the planes
@@ -9,21 +9,22 @@ that are not (:func:`accumulate`), and each finished block goes to a :class:`Sin
 forgotten. The sink restores labels from it (:class:`Labels`) and, when the run was asked for its
 rank field, hands it to rankfield's streaming ``Encoder``.
 
-**The labels are the whole field's, voxel for voxel** (2026-12-21). An output slice reads the two
-model planes around it and nothing else, so it can be painted as soon as the second is final. What
-keeps it exact is that the coordinate tables are built once for the whole grids and then sliced:
-the slab decides nothing about where a voxel samples, with what weight, or whether it lies outside
-the model grid. The first prototype restored from the rank field instead, and 0.002-0.005 % of a
-torso's voxels came out different.
+**The labels are those of the whole field accumulated on the device, voxel for voxel**
+(2026-12-21), at the same batch; and those of the host's, at the default precision. An output slice
+reads the two model planes around it and nothing else, so it can be painted as soon as the second
+is final. What keeps it exact is that the coordinate tables are built once for the whole grids and
+then sliced: the slab decides nothing about where a voxel samples, with what weight, or whether it
+lies outside the model grid. The first prototype restored from the rank field instead, and
+0.002-0.005 % of a torso's voxels came out different.
 
-The batch is not the ring's to choose either: on CUDA it moves labels, so it is the one the whole
-accumulator would have had (``TorchModel._sliding_window``).
+The batch is not the ring's to choose either: on CUDA it moves labels, so it is the one the path
+it stands in for would have had (``TorchModel._sliding_window``).
 
-That is why ``accumulate="auto"`` may choose this where the whole accumulator does not fit: no
-result says how much memory the machine had free. :func:`choose` is the rule and :func:`cannot`
-names what is not built: ensembles (each fold needs a ring of its own, or the folds' weights
-swapped at every row of tiles) and models with transposed axes (their planes finish along another
-axis than the output's slices).
+That is why ``accumulate="auto"`` may choose this where the whole accumulator does not fit: a
+result's cache key does not say how much memory the machine had free. :func:`choose` is the rule
+and :func:`cannot` names what is not built: ensembles (each fold needs a ring of its own, or the
+folds' weights swapped at every row of tiles) and models with transposed axes (their planes finish
+along another axis than the output's slices).
 """
 from __future__ import annotations
 
@@ -54,7 +55,19 @@ def cannot(model) -> str | None:
 
 def ring_bytes(K: int, shape, depth: int) -> int:
     """What the ring holds: K channels and the weight map, ``depth`` planes of ``shape``, fp16."""
-    return (K + 1) * int(depth) * int(shape[1]) * int(shape[2]) * 2
+    return network.accumulator_bytes(K, (depth, *shape[1:]))
+
+
+def need_bytes(K: int, shape, depth: int) -> int:
+    """The ring and what is held beside it: a finished block and the sum it was divided from, or,
+    where one plane is over half a block, the plane kept from the last block and the pair joined
+    from it (measured on Metal, 2026-12-22: 10 MiB for 2.5 MiB planes and blocks of one)."""
+    return ring_bytes(K, shape, depth) + max(2 * BLOCK_BYTES, 4 * K * int(shape[1]) * int(shape[2]) * 2)
+
+
+def saves(K: int, shape, depth: int) -> bool:
+    """Whether streaming holds less than the whole accumulator does."""
+    return need_bytes(K, shape, depth) < network.accumulator_bytes(K, shape)
 
 
 def choose(*, device: torch.device, K: int, shape, depth: int) -> tuple[bool, str]:
@@ -67,12 +80,12 @@ def choose(*, device: torch.device, K: int, shape, depth: int) -> tuple[bool, st
     it. On CUDA the ring takes card memory the host path would not, until that path moves the
     whole field over to restore it; so the ring must fit what is free, with the margin the
     whole accumulator is held to."""
-    ring, whole = ring_bytes(K, shape, depth), ring_bytes(K, shape, shape[0])
-    need = ring + 2 * BLOCK_BYTES                       # a finished block, and the sum it is divided from
+    ring, whole = ring_bytes(K, shape, depth), network.accumulator_bytes(K, shape)
+    need = need_bytes(K, shape, depth)
     sizes = f"a ring of {min(depth, shape[0])} of {shape[0]} planes, {ring / 1e9:.2f} GB of {whole / 1e9:.2f} GB"
     if device.type not in ("mps", "cuda"):
         return False, f"{device.type} device: nothing to spare by streaming"
-    if need >= whole:
+    if not saves(K, shape, depth):
         return False, f"{sizes}, saves nothing"
     if device.type == "mps":
         if not torch.backends.mps.is_available():
@@ -102,11 +115,22 @@ class Labels:
         self.lut = np.asarray(lut, dtype=np.int64).reshape(-1)
         if self.lut.shape[0] != K:
             raise ValueError(f"lut must have K={K} entries; got {self.lut.shape[0]}")
-        self.paint, self.out = bool(paint), out
+        if self.lut.min() < 0:
+            raise ValueError("labels must be non-negative")
+        if self.lut.max() > torch.iinfo(out.dtype).max:                 # it would wrap
+            raise ValueError(f"label {self.lut.max()} does not fit {out.dtype}")
+        self.paint, self.out, self._under = bool(paint), out, []
         self.reset()
 
     def reset(self) -> None:
-        """Start over at the first plane. What was painted stays: the same model paints it again."""
+        """Start over at the first plane, as if nothing had been painted. A union's background is
+        transparent, so without the slices kept from under it (``_under``, in host memory) a
+        voxel this attempt had labeled and the next one calls background would keep the label;
+        and the next one's scores can differ in their last bits, by their batch or by where they
+        accumulate (2026-12-22). Painted opaque, every voxel is written again."""
+        for r0, was in self._under:
+            self.out[r0:r0 + was.shape[0]] = was.to(self.out.device)
+        self._under = []
         self.plane, self.row, self.last = 0, 0, None
 
     def put(self, block: torch.Tensor) -> None:
@@ -117,6 +141,8 @@ class Labels:
         r0, r1 = self.row, int(np.searchsorted(tz.i1, b, side="left"))
         split = np.flatnonzero((tz.i0[r0:r1] >= 0) & (tz.i0[r0:r1] < a))   # these straddle the last block's end
         s = r0 + (int(split[-1]) + 1 if split.size else 0)
+        if self.paint and r1 > r0:
+            self._under.append((r0, self.out[r0:r1].to("cpu", copy=True)))
         if s > r0:
             self._run(torch.cat((self.last, block[:, :1]), 1), a - 1, r0, s)
         if r1 > s:
@@ -136,6 +162,7 @@ class Labels:
         if self.plane != self.src_shape[0] or self.row != self.out.shape[0]:
             raise RuntimeError(f"streamed {self.plane} of {self.src_shape[0]} planes and "
                                f"{self.row} of {self.out.shape[0]} output slices")
+        self._under = []
 
 
 class Sink:
@@ -174,9 +201,9 @@ class Sink:
             self._encoder.put(block)
 
     def close(self) -> None:
-        self.labels.close()
         if self._encoder is not None:
             self.code, self._encoder = self._encoder.close(), None
+        self.labels.close()                 # last: until here a failure can still be undone
 
 
 @torch.inference_mode()

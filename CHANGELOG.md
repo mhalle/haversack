@@ -4,13 +4,14 @@
 
 - **Large models need less memory: labels are restored while the network runs.** The sliding window
   used to hold every class's score at every voxel of the model grid, on the GPU or, when that did
-  not fit, in host memory. Now, when it does not fit on the GPU, haversack holds only the slices that
-  tiles are still adding to and restores labels as slices finish. At the default precision the
-  labels are the same, voxel for voxel, so cached results stay valid. On an A10, a 118-class model on
-  a 1.5 mm torso needs 5.8 GB of GPU memory instead of 15.2 GB, in the same time.
-  `--accumulate stream` asks for it by name; a result's provenance says `accumulate: stream` for each
-  model that ran this way. Ensembles and models with transposed axes still use host memory. A run
-  that runs out of GPU memory now tries this before host memory. See `docs/streaming-window.md`.
+  not fit, in host memory. Now, when it does not fit on the GPU, haversack holds only the slices
+  that tiles are still adding to and restores labels as slices finish. At the default `--dtype` and
+  `--batch-size` the labels are the same, voxel for voxel, so cached results stay valid. Asked for
+  by name on an A10, it took 5.8 GB of GPU memory for a 118-class model on a 1.5 mm torso, where
+  holding everything on the GPU took 15.2 GB and the same time. `--accumulate stream` is that name;
+  a result's provenance says `accumulate: stream` for each model that ran this way. Ensembles and
+  models with transposed axes still use host memory. A run that runs out of GPU memory now tries
+  this before host memory, if it holds less. See `docs/streaming-window.md`.
 - **rankfield v0.3.12 and feldglas v0.2.8 pinned.** rankfield 0.3.12 runs the encoder's
   selection step on CUDA as one Triton kernel, as it already did on Metal. Storing a task's rank
   field on a CUDA GPU is faster: on an A10, about 1.1-1.4 s for a 25-class part of a torso CT,

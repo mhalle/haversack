@@ -15,8 +15,8 @@ workspace it lives in; the API is documented in the docstrings.
 - **Python 3.12 to 3.14** (CI runs 3.12 and 3.14; the Modal images run 3.12).
 - **Memory:** 16 GB runs every task. The 3 mm `total_fast` task is comfortable; whole-body
   `total` at 1.5 mm fits (when the GPU budget is short, class scores are held only for the
-  slices still being computed) but takes about 25 minutes on an M2. More memory means the accumulator
-  stays on the GPU and the run is faster; nothing is hard-coded to a laptop.
+  slices still being computed) but takes 25 to 30 minutes on an M2. The choice is made from free memory
+  at run time; nothing is hard-coded to a laptop.
 - About **1.1 GB** of packages (torch is most of it), plus model weights: 160 MB for
   `total_fast`, 1.1 GB for MRSegmentator, a few hundred MB per TotalSegmentator part.
 
