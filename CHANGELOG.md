@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+- **The nnU-Net model hub's CT models, as the `nnunet` catalog.** nnU-Net's authors published
+  pretrained models of public datasets and challenges with nnU-Net 2.9; 38 of them are tasks
+  now, named as the hub names them (`nnunet:msd-spleen`, `nnunet:kits2021`, `nnunet:word` ...):
+  each in the variant the hub runs by default, at its repository's pinned commit, with `fold_all`
+  and no test-time mirroring, as the hub runs them. The first draft takes the CT models with one
+  input channel, softmax labels and nnU-Net's default resampling; `tools/gen_nnunet_manifest.py`
+  writes the rest into the manifest's `excluded` list with the reason. A model installs file by
+  file, each checked against the size and sha256 its manifest records, and every task's record
+  carries its weights' license and its training data's terms as the hub states them - about half
+  are non-commercial. The version is the commit: a task's tag is its first 12 characters, the
+  install records it and the files it installed, and result keys are built from that record, so
+  when a regenerated manifest moves a model to a new commit the folder on disk keeps running
+  under its own tag until it is removed, and `@<tag>` says which commit is installed.
+  On a 256x178x255 abdominal CT (11.6 M voxels) each model's labels were compared with
+  nnU-Net's own predictor on the folder the catalog installed: `nnunet:msd-spleen` on an M2
+  differed in 16 voxels (spleen Dice 0.99965); on an L40S, `nnunet:btcv` (13 organs, 3 mm
+  slices) in 296 (every organ's Dice 0.997 or more) and `nnunet:kits2021` in 2.
+- **Models whose plans reorder the image axes run without `--allow-transpose`.** nnU-Net's
+  planner writes one of three axis orders (the coarsest axis first); haversack refused the two
+  that reorder anything unless asked, and confirmed them model by model. Both have now matched
+  nnU-Net's own predictor on real weights - `(1, 0, 2)` on `dentalsegmentator:base`, `(2, 0, 1)`
+  on `nnunet:kits2021` (2 voxels of 11.6 M, above) - and the reordering depends on a model only
+  through its order, so the ten shipped tasks that reorder (`dentalsegmentator:base`,
+  `moose:clin_ct_dental`, `moose:clin_pt_fdg_brain_v1`, `totalvibe:pancreas`,
+  `totalvibe:vibe_sagittal` and five `nnunet:` tasks, read from every catalog's plans) run by
+  default. Their results are unchanged and keep their keys; the provenance's
+  `transpose_validated` now says `true` for them. `--allow-transpose` remains for the four orders
+  only hand-edited plans can hold, which are implemented but have never been checked.
+- **Installed model folders are readable by other users.** Three installs (LNQ's fold
+  checkpoints, a catalog's flat zip, and the hub's files) published a `mkdtemp` directory as the
+  model folder, which is owner-only whatever the umask, so a server run as another user could
+  not load what was installed. New installs take the umask's mode like any other directory;
+  folders installed before keep theirs (`chmod -R go+rX` on one fixes it).
+
 - **Large models need less memory: labels are restored while the network runs.** The sliding window
   used to hold every class's score at every voxel of the model grid, on the GPU or, when that did
   not fit, in host memory. Now, when it does not fit on the GPU, haversack holds only the slices

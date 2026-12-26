@@ -284,6 +284,20 @@ def choose_accumulate(policy: str, *, device: torch.device, K: int, shape, bytes
                   f"{reserve / 1e9:.1f} GB vs {budget / 1e9:.2f} GB free on {device} (unmeasured)")
 
 
+#: The axis orders that run without ``allow_transpose`` (2026-12-22). nnU-Net's own planner
+#: writes only these (``ExperimentPlanner.determine_transpose``: the coarsest axis first, the
+#: other two in order), and each non-identity one has matched nnU-Net's predictor on real
+#: weights: (1, 0, 2) on dentalsegmentator:base (99.86 % of voxels, Dice 0.999 on the large
+#: structures), (2, 0, 1) on nnunet:kits2021 (2 voxels of 11.6 M, CUDA). The transposed path
+#: depends on a model only through its order - spacing and patch go through canonical_spacing
+#: and the permute around the network whatever the model - so one model per order confirms the
+#: order. Every shipped catalog's reordered models (ten tasks, read from their plans the same
+#: day) use one of these two. The other four orders appear only in hand-edited plans; they are
+#: implemented and spec-tested (tests/test_transpose.py) but never checked, so they still
+#: need the opt-in.
+CHECKED_ORDERS = frozenset({(0, 1, 2), (1, 0, 2), (2, 0, 1)})
+
+
 def inverse_perm(perm) -> tuple:
     """The permutation that undoes ``perm``."""
     out = [0] * len(perm)
@@ -482,19 +496,18 @@ class TorchModel:
                                    "(needs each image's own slice spacing and a slice-wise loop)")
         self.spacing_zyx = canonical_spacing(p.configuration_manager.spacing,
                                              self.transpose_forward)
-        if self.transpose_forward != (0, 1, 2) and not allow_transpose:
-            # The transposed path is implemented and spec-tested. It has since been
-            # checked against nnU-Net's own predictor on ONE model
-            # (dentalsegmentator:base: 99.86 % of voxels, Dice 0.999 on the large
-            # structures, in both stored orientations), which is evidence for that
-            # model rather than confirmation of the path - so the gate stays and the
-            # opt-in is per run. Do not remove it on the strength of one model.
+        if self.transpose_forward not in CHECKED_ORDERS and not allow_transpose:
+            # Until 2026-12-22 every non-identity order was refused here, confirmed one model
+            # at a time. Both orders nnU-Net's planner writes have since matched its predictor
+            # (CHECKED_ORDERS says on what), so only an order no planner writes still asks
+            # for the opt-in.
             raise UnsupportedModel(
-                f"{self.folder.name}: plans set transpose_forward={self.transpose_forward}. "
-                "haversack implements transposed models but confirms them one at a time "
-                "against an external oracle - pass allow_transpose=True (CLI: "
-                "--allow-transpose; server: haversack serve --allow-transpose) to run this "
-                "model, and treat the output as pending confirmation.")
+                f"{self.folder.name}: plans set transpose_forward={self.transpose_forward}, "
+                "an axis order nnU-Net's planner does not write (hand-edited plans?). "
+                "haversack implements it but has checked only (1, 0, 2) and (2, 0, 1) "
+                "against nnU-Net - pass allow_transpose=True (CLI: --allow-transpose; "
+                "server: haversack serve --allow-transpose) to run this model, and treat "
+                "the output as pending confirmation.")
         self.fold_params = list(p.list_of_parameters)
         # Everything up to here is CPU work (checkpoint read, architecture build, surgery) and
         # safe to do on a helper thread. The device move is deliberately separate: a helper

@@ -375,6 +375,30 @@
    "also_cite": [
     "nnunetv2"
    ]
+  },
+  "nnunet": {
+   "title": "nnU-Net model hub",
+   "description": "Pretrained nnU-Net models of public datasets and challenges, published by the nnU-Net team with nnU-Net 2.9: one Hugging Face repository per dataset, pinned by commit in the hub's registry. haversack offers the CT models with one input channel and softmax labels, each in the variant the hub runs by default (fold_all, no test-time mirroring).",
+   "group": "Division of Medical Image Computing, German Cancer Research Center (DKFZ), Heidelberg (Isensee, Maier-Hein, Jaeger and colleagues)",
+   "repository": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub",
+   "url": "https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/how-to/use-the-model-hub.md",
+   "license": {
+    "code": "Apache-2.0",
+    "weights": "per model (CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA, CC BY-NC-ND or CC0, as each model's card states)",
+    "note": "Read from the registry's index.json and dataset cards at commit 2d8159c4 (2026-12-22): every model states its own weights license (hub.yaml: 'Weights inherit the NC and SA terms of the data license'), and its dataset card states the training data's terms, which some datasets restrict further (research use only, no redistribution). Each task's record carries both; about half the CT models are non-commercial."
+   },
+   "cite": [
+    {
+     "title": "nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation",
+     "authors": "Isensee F, Wald T, Ulrich C, Baumgartner M, Roy S, Maier-Hein K, Jaeger PF",
+     "journal": "MICCAI 2024, Lecture Notes in Computer Science",
+     "year": 2024,
+     "doi": "10.1007/978-3-031-72114-4_47",
+     "arxiv": "2404.09556",
+     "not_in_pubmed": "2026-12-22: no PubMed record for this DOI (NCBI ID converter)",
+     "note": "cited by every hub model card beside nnU-Net itself"
+    }
+   ]
   }
  },
  "engines": {

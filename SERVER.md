@@ -713,11 +713,11 @@ five, and fewer than that means a reload per part.
 
 ## Engines
 
-`--allow-transpose` serves the tasks whose plans permute the axes
-(`dentalsegmentator:base`, `totalvibe:vibe_sagittal`, `totalvibe:pancreas`). They are refused
-by default because that path has not been confirmed against an outside implementation for
-each model. It is deployment policy, not a request parameter, so a client cannot ask for it;
-without it those tasks are listed and described but refuse to run. On Modal the same switch is
+`--allow-transpose` serves models whose plans reorder the axes in a way nnU-Net's planner
+never does - only hand-edited plans hold such an order. The two orders the planner writes have
+matched nnU-Net's predictor and run without it, which covers every shipped task that reorders
+its axes. It is deployment policy, not a request parameter, so a client cannot ask for it;
+without it such a model is listed and described but refuses to run. On Modal the same switch is
 `HAVERSACK_ALLOW_TRANSPOSE=1` at deploy.
 
 The nnU-Net and FastSurfer engines come with haversack and are on unless switched off

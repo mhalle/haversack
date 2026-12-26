@@ -14,7 +14,7 @@ from .frame import Frame
 from .mapping import Mapping
 from . import backends, stream
 from .restore import to_labels
-from .network import TorchModel, available_folds
+from .network import CHECKED_ORDERS, TorchModel, available_folds
 from .tasks import (ModelNotFound, TaskCatalog, TaskSpec, _resolve_spec, array_axis,
                     _uses_nnunet_preprocessing, resolve_model_folder)
 from .cache import ModelCache
@@ -396,8 +396,10 @@ def segment(image, task: str, *, catalog=None, weights=None, device: str = "auto
                                "spacing": tuple(round(v, 4) for v in m.spacing_zyx),
                                **step,
                                **({"resampling": nnunet_resampling(m, "data")} if native_order else {}),
+                               # validated = this ORDER has matched nnU-Net's predictor
+                               # (network.CHECKED_ORDERS), not this model by name
                                **({"transpose_forward": list(m.transpose_forward),
-                                   "transpose_validated": False}
+                                   "transpose_validated": m.transpose_forward in CHECKED_ORDERS}
                                   if m.transpose_forward != (0, 1, 2) else {})})
         return m
 

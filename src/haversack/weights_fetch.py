@@ -58,7 +58,8 @@ def installed_version(folder) -> dict | None:
     return None
 
 
-def _write_sidecar(dest: Path, weights_id, tag: str, entry: dict, sha256: str | None) -> None:
+def _write_sidecar(dest: Path, weights_id, tag: str, entry: dict, sha256: str | None,
+                   extra: dict | None = None) -> None:
     import datetime
     rec = {"id": dataset_key(weights_id), "tag": tag, "sha256": sha256 or entry.get("sha256"),
            # whichever digest the publisher states and the install verified.
@@ -68,6 +69,9 @@ def _write_sidecar(dest: Path, weights_id, tag: str, entry: dict, sha256: str | 
            "url": entry.get("url"), "name": entry.get("name"),
            "installed": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "by": "haversack"}
+    # what a packaging needs to judge its own install later without the manifest that made it
+    # (the files packaging's {path: size}); never one of the fields above
+    rec.update({k: v for k, v in (extra or {}).items() if k not in rec})
     try:
         (dest / SIDECAR).write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
     except OSError:                                   # a read-only weights root must not fail a fetch

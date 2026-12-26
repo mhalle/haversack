@@ -77,6 +77,8 @@ class FakeReader:
             return _monai_meta(m.group(1), {"0": "background", "1": "spleen"}), {}
         if "/api/models/" in url:
             return {"sha": "0" * 40}, {}
+        if url.endswith("/dataset.json"):          # a catalog that names its dataset.json (nnunet)
+            return _dataset(GENERIC), {}
         raise AssertionError(f"unexpected URL {url}")
 
 

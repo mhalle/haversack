@@ -78,8 +78,8 @@ class AmbiguousModel(ModelNotFound):
 class UnsupportedModel(HaversackError, NotImplementedError):
     """A valid nnU-Net model that haversack cannot run *yet*.
 
-    Not the caller's mistake and not recoverable by retrying - e.g. a non-identity
-    ``transpose_forward``, region-based (sigmoid) labels, multi-channel input, or a
+    Not the caller's mistake and not recoverable by retrying - e.g. a ``transpose_forward``
+    nnU-Net's planner never writes (without ``allow_transpose``), region-based (sigmoid) labels, multi-channel input, or a
     ``3d_cascade_fullres`` configuration. Distinct from :class:`ModelNotFound` so a UI can say
     "this model is not supported" rather than "file missing".
     """

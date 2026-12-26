@@ -1,0 +1,1666 @@
+{
+ "source": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/resolve/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/index.json",
+ "registry": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub",
+ "registry_revision": "2d8159c4f8191422fc4cfedcbe2425bb31ca5c47",
+ "index_generated": "2026-12-20T09:21:39+00:00",
+ "generator": "tools/gen_nnunet_manifest.py",
+ "note": "labels are read from each installed model's own dataset.json, never from here. Each task is the hub's default variant of one dataset at the model repo's pinned revision; files are pinned by size and sha256 (Hugging Face's LFS oid for checkpoints). The hub runs fold_all without test-time mirroring, as haversack does.",
+ "excluded": {
+  "acdc": "modality 'MRI' (this catalog takes ['CT'])",
+  "amos2022": "one channel of several modalities ['CT', 'MRI']",
+  "atlas2022-stroke": "modality 'MRI' (this catalog takes ['CT'])",
+  "atlas2023-liver": "modality 'MRI' (this catalog takes ['CT'])",
+  "atriaseg2018": "modality 'MRI' (this catalog takes ['CT'])",
+  "autopet2023": "2 input channels (one only, for now)",
+  "brain-mets-lung-mri": "2 input channels (one only, for now)",
+  "brats2021": "4 input channels (one only, for now)",
+  "brats2024-africa": "4 input channels (one only, for now)",
+  "brats2024-gli": "4 input channels (one only, for now)",
+  "brats2024-goat": "4 input channels (one only, for now)",
+  "brats2024-men-rt": "modality 'MRI' (this catalog takes ['CT'])",
+  "brats2024-met": "4 input channels (one only, for now)",
+  "brats2024-ped": "4 input channels (one only, for now)",
+  "care2025-whs": "one channel of several modalities ['CT', 'MRI']",
+  "cc-tumor-heterogeneity": "modality 'MRI' (this catalog takes ['CT'])",
+  "chaos-mri": "modality 'MRI' (this catalog takes ['CT'])",
+  "cirrmri600": "modality 'MRI' (this catalog takes ['CT'])",
+  "crossmoda2022-cet1": "modality 'MRI' (this catalog takes ['CT'])",
+  "duke-liver": "modality 'MRI' (this catalog takes ['CT'])",
+  "emidec": "modality 'MRI' (this catalog takes ['CT'])",
+  "enhance-pet-1-6k-ct": "plans resample data with 'resample_torch_fornnunet'",
+  "fedbca": "modality 'MRI' (this catalog takes ['CT'])",
+  "hecktor2022": "2 input channels (one only, for now)",
+  "isles2022": "2 input channels (one only, for now)",
+  "kits2023": "region-based labels (needs the region naming work, on hold)",
+  "lld-mmri": "modality 'MRI' (this catalog takes ['CT'])",
+  "mama-mia": "3 input channels (one only, for now)",
+  "mnms": "modality 'MRI' (this catalog takes ['CT'])",
+  "mrbrains2018": "3 input channels (one only, for now)",
+  "mre-bowel": "modality 'MRI' (this catalog takes ['CT'])",
+  "msd-braintumour": "4 input channels (one only, for now)",
+  "msd-heart": "modality 'MRI' (this catalog takes ['CT'])",
+  "msd-hippocampus": "modality 'MRI' (this catalog takes ['CT'])",
+  "msd-prostate": "2 input channels (one only, for now)",
+  "nci-isbi2013": "modality 'MRI' (this catalog takes ['CT'])",
+  "promise12": "modality 'MRI' (this catalog takes ['CT'])",
+  "soft-tissue-sarcoma": "modality 'MRI' (this catalog takes ['CT'])",
+  "spider": "modality 'MRI' (this catalog takes ['CT'])",
+  "tom500": "modality 'MRI' (this catalog takes ['CT'])",
+  "topcow2024": "one channel of several modalities ['CT', 'MRI']",
+  "totalsegmentator-ct": "plans resample data with 'resample_torch_fornnunet'",
+  "upenn-gbm": "4 input channels (one only, for now)",
+  "wmh2017": "2 input channels (one only, for now)"
+ },
+ "tasks": {
+  "adrenal-acc-ki67": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67",
+   "revision": "04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/tree/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca",
+   "tag": "04b83e3af6b5",
+   "folder": "Dataset138_Adrenal-ACC-Ki67-Seg/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "138",
+   "modality": "CT",
+   "description": "Contrast-enhanced abdominal CT of patients with pathologically proven adrenocortical carcinoma (MD Anderson Cancer Center) from the TCIA Adrenal-ACC-Ki67-Seg collection, with segmentation of the adrenal tumor (one lesion per scan). 52 scans, one per patient: the segmented CT of each of the 53 patients (65 studies) as selected by the RadioActive interactive-segmentation benchmark, without patient 014, whose label was lost in that preprocessing; converted to NIfTI.",
+   "license": {
+    "weights": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/adrenal-acc-ki67/README.md",
+    "note": "training data: CC-BY-4.0"
+   },
+   "references": [
+    "Moawad AW, Ahmed AA, ElMohr M, Eltaher M, Habra MA, Fisher S, Perrier N, Zhang M, Fuentes D, Elsayes K (2023). Voxel-level segmentation of pathologically-proven Adrenocortical carcinoma with Ki-67 expression (Adrenal-ACC-Ki67-Seg) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/1FPG-VM46"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8914902220200183,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/resolve/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca/Dataset138_Adrenal-ACC-Ki67-Seg/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1182,
+     "sha256": "6785f5bffc541206a8bd58917b7f802d8b1d81625d58eabb485b980ad68de7eb"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/resolve/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca/Dataset138_Adrenal-ACC-Ki67-Seg/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16354,
+     "sha256": "c966636edf0d1893b06d9dfe1ced7bef90cf4a8977bd6187b2a32aab106836bc"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/resolve/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca/Dataset138_Adrenal-ACC-Ki67-Seg/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205226236,
+     "sha256": "381deb923deceac746d915321dde0458204a4e467e7112c8676894ff08f2a1c5"
+    }
+   },
+   "weights_sha256": "b834bd7b6232b5324ce1e49deba1cbc9a44ad956ae0cd57d368e046eec6d4895"
+  },
+  "aeropath": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath",
+   "revision": "c17104b531ca2d07b6c4a9f1035518137e676f49",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/tree/c17104b531ca2d07b6c4a9f1035518137e676f49",
+   "tag": "c17104b531ca",
+   "folder": "Dataset026_AeroPath/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "026",
+   "modality": "CT",
+   "description": "Chest CT of 27 patients with airway-affecting pathologies (emphysema to large tumors) from the AeroPath benchmark, with labels for the lungs and the airway tree (trachea and bronchi). The two separate AeroPath masks were merged into one label map; airway voxels overwrite lung voxels.",
+   "license": {
+    "weights": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/aeropath/README.md",
+    "note": "training data: CC-BY-4.0"
+   },
+   "references": [
+    "Støverud KH, Bouget D, Pedersen A, Leira HO, Amundsen T, Langø T, Hofstad EF (2024). AeroPath: An airway segmentation benchmark dataset with challenging pathology and baseline method. PLOS ONE 19(10), e0311416. https://doi.org/10.1371/journal.pone.0311416",
+    "Hofstad E, Bouget D, Pedersen A (2023). AeroPath: An airway segmentation benchmark dataset with challenging pathology [Data set]. Zenodo. https://doi.org/10.5281/zenodo.10069289"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9508658407973714,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/resolve/c17104b531ca2d07b6c4a9f1035518137e676f49/Dataset026_AeroPath/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1127,
+     "sha256": "3633c4e95bf3e97c6ff8670bda4f8addbd8239cbd6dded70ed07eb408cdf2941"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/resolve/c17104b531ca2d07b6c4a9f1035518137e676f49/Dataset026_AeroPath/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16058,
+     "sha256": "fd4626c81654c28a8b77ec3ebf15bafb97e99098f421bde0922b05787aa9a510"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/resolve/c17104b531ca2d07b6c4a9f1035518137e676f49/Dataset026_AeroPath/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204428503,
+     "sha256": "dec9e611e5f2e60c0176f651953a01aa7a72720fa0bf76fba37c42e65c5f92dc"
+    }
+   },
+   "weights_sha256": "4addd2890a546d5181fb459486fa3359ec43fd5be5aa04ec13b383919d66aaff"
+  },
+  "aiib2023": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023",
+   "revision": "d6f39ebe4e6c49a783512c770c2f7217e46f4d98",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/tree/d6f39ebe4e6c49a783512c770c2f7217e46f4d98",
+   "tag": "d6f39ebe4e6c",
+   "folder": "Dataset168_AIIB23/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "168",
+   "modality": "CT",
+   "description": "Chest HRCT of patients with fibrotic lung disease (OSIC repository) with airway labels, the 120-case training set of the AIIB23 challenge (MICCAI 2023, Task 1 airway segmentation). imagesVal holds the 52 unlabeled validation scans.",
+   "license": {
+    "weights": "CC-BY-NC-ND-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/aiib2023/README.md",
+    "note": "training data: AIIB23 data use agreement (CC BY-NC-ND, version not stated) | Academic use only (AIIB23 data use agreement)."
+   },
+   "references": [
+    "Nan Y, Del Ser J, Tang Z, et al. (2024). Fuzzy Attention Neural Network to Tackle Discontinuity in Airway Segmentation. IEEE Transactions on Neural Networks and Learning Systems 35(6), 7391-7404. https://doi.org/10.1109/TNNLS.2023.3269223",
+    "Nan Y, Xing X, Wang S, et al. (2024). Hunting imaging biomarkers in pulmonary fibrosis: Benchmarks of the AIIB23 challenge. Medical Image Analysis 97, 103253. https://doi.org/10.1016/j.media.2024.103253",
+    "Li H, Tang Z, Nan Y, Yang G (2022). Human treelike tubular structure segmentation: A comprehensive review and future perspectives. Computers in Biology and Medicine 151, 106241. https://doi.org/10.1016/j.compbiomed.2022.106241"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9393919762693841,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/resolve/d6f39ebe4e6c49a783512c770c2f7217e46f4d98/Dataset168_AIIB23/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1351,
+     "sha256": "b69c8b38ad631aad1e3f60ca4f3f9f74215449300e8fa3b4c149d16e2bc0dc3d"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/resolve/d6f39ebe4e6c49a783512c770c2f7217e46f4d98/Dataset168_AIIB23/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16341,
+     "sha256": "934e68e95489de9b644c96275fbb22847001a31cb13420f7580f34acc21048de"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/resolve/d6f39ebe4e6c49a783512c770c2f7217e46f4d98/Dataset168_AIIB23/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205226314,
+     "sha256": "6790a40985c638043e1a8a0f01c6823091a30f7fb0e75a8dad6cfaf01e21f6b0"
+    }
+   },
+   "weights_sha256": "0f3317a362211cdbcaf8398a87fdcc640d07693a26a98a542158f1a41a62f0b5"
+  },
+  "aortaseg2024": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024",
+   "revision": "da6e5bf581f58bad6542421597c50d7000facb38",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/tree/da6e5bf581f58bad6542421597c50d7000facb38",
+   "tag": "da6e5bf581f5",
+   "folder": "Dataset021_CTAAorta/nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "021",
+   "modality": "CT",
+   "description": "CT angiography (1 mm isotropic) of the aorta from the training set of the MICCAI 2024 AortaSeg24 challenge (50 cases), with 23 labels for the SVS/STS aortic zones 0-11 and the aortic branches (innominate, left common carotid, left subclavian, celiac, SMA, renal and iliac arteries). Images and masks were converted from .mha to .nii.gz.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/aortaseg2024/README.md",
+    "note": "training data: AortaSeg24 Data Usage Agreement (non-commercial research only)"
+   },
+   "references": [
+    "Imran M, Krebs JR, Sivaraman VB, et al. (2026). Multi-class segmentation of aortic branches and zones in computed tomography angiography: The AortaSeg24 challenge. Medical Image Analysis 113, 104188. https://doi.org/10.1016/j.media.2026.104188",
+    "Imran M, Krebs JR, Cooper MA, Ma J, Zhou Y, Shao W (Eds.) (2026). Multi-class Segmentation of the Aorta. AortaSeg 2024. Lecture Notes in Computer Science 16399. Springer, Cham. https://doi.org/10.1007/978-3-032-14246-7"
+   ],
+   "variant": "nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7696071619536617,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/resolve/da6e5bf581f58bad6542421597c50d7000facb38/Dataset021_CTAAorta/nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 2019,
+     "sha256": "edbcbf3e8b13c78590953a9ffbefcaecff0c6d4f355012fbd9b928fbc2c6b4ea"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/resolve/da6e5bf581f58bad6542421597c50d7000facb38/Dataset021_CTAAorta/nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 15259,
+     "sha256": "77943c465248c21bdb9239f2a5386b9a801f932018c2a9e08c0874555835b8f9"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/resolve/da6e5bf581f58bad6542421597c50d7000facb38/Dataset021_CTAAorta/nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 126528653,
+     "sha256": "ba7c9aaeb4da04caba09e4725580f16399cbf97b31954053a39c0e935391367c"
+    }
+   },
+   "weights_sha256": "c5d03104a48b5a6d42622d25ec7cc790817994350a081143357681bfbac6fd63"
+  },
+  "atm2022": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022",
+   "revision": "01db5062f1c7401195c41ef4da04a868a25c2a2e",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/tree/01db5062f1c7401195c41ef4da04a868a25c2a2e",
+   "tag": "01db5062f1c7",
+   "folder": "Dataset095_ATM2022/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "095",
+   "modality": "CT",
+   "description": "Chest CT with airway tree labels from the ATM'22 challenge (MICCAI 2022) training set; CTs come from Shanghai Chest Hospital and LIDC-IDRI. 280 labeled cases with images; labelsTr additionally holds 20 labels for EXACT'09 cases whose images ATM'22 does not distribute, and imagesVal holds the 50 unlabeled validation images.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/atm2022/README.md",
+    "note": "training data: CC-BY-NC (ATM'22 data agreement, version not stated)"
+   },
+   "references": [
+    "Zhang M, Wu Y, Zhang H, et al. (2023). Multi-site, Multi-domain Airway Tree Modeling. Medical Image Analysis 90, 102957. https://doi.org/10.1016/j.media.2023.102957",
+    "Zhang M, Zhang H, Yang GZ, Gu Y (2022). CFDA: Collaborative Feature Disentanglement and Augmentation for Pulmonary Airway Tree Modeling of COVID-19 CTs. MICCAI 2022, LNCS, 506-516. https://doi.org/10.1007/978-3-031-16431-6_48",
+    "Zheng H, Qin Y, Gu Y, et al. (2021). Alleviating Class-Wise Gradient Imbalance for Pulmonary Airway Segmentation. IEEE Transactions on Medical Imaging 40(9), 2452-2462. https://doi.org/10.1109/TMI.2021.3078828",
+    "Yu W, Zheng H, Zhang M, et al. (2022). BREAK: Bronchi Reconstruction by gEodesic transformation And sKeleton embedding. IEEE ISBI 2022, 1-5. https://doi.org/10.1109/ISBI52829.2022.9761697",
+    "Qin Y, Chen M, Zheng H, et al. (2019). AirwayNet: A Voxel-Connectivity Aware Approach for Accurate Airway Segmentation Using Convolutional Neural Networks. MICCAI 2019, LNCS, 212-220. https://doi.org/10.1007/978-3-030-32226-7_24",
+    "Armato SG 3rd, McLennan G, Bidaut L, et al. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX",
+    "Armato SG 3rd, McLennan G, Bidaut L, et al. (2011). The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): A Completed Reference Database of Lung Nodules on CT Scans. Medical Physics 38(2), 915-931. https://doi.org/10.1118/1.3528204",
+    "Zhang M, Wu Y, Zhang H, Yu W, Gu Y (2022). Dataset TrainBatch1 for the MICCAI-2022-Challenge: Airway Tree Modeling (ATM'22). Zenodo. https://doi.org/10.5281/zenodo.7949582",
+    "Zhang M, Wu Y, Zhang H, Yu W, Gu Y (2022). Dataset TrainBatch2 for the MICCAI-2022-Challenge: Airway Tree Modeling (ATM'22). Zenodo. https://doi.org/10.5281/zenodo.7949571"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9284343958331772,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/resolve/01db5062f1c7401195c41ef4da04a868a25c2a2e/Dataset095_ATM2022/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 2610,
+     "sha256": "bb10919e74ec75c05cca0a519937a854c785056334df63c7262b45399c6247a9"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/resolve/01db5062f1c7401195c41ef4da04a868a25c2a2e/Dataset095_ATM2022/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16006,
+     "sha256": "3079247bc6931e4aa8202244254c26101bbb75fd5d1fc3e5356338029b33ce5a"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/resolve/01db5062f1c7401195c41ef4da04a868a25c2a2e/Dataset095_ATM2022/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204408267,
+     "sha256": "17915657ea5cdd232620fecf2aedc004a2065feca021942a9cb385eb7a160e3d"
+    }
+   },
+   "weights_sha256": "9e5ba43b959eca707528e36fab3887385693e0228120c3a80f63020968980ac2"
+  },
+  "btcv": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv",
+   "revision": "5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/tree/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a",
+   "tag": "5b4219bb5ff0",
+   "folder": "Dataset017_AbdominalOrganSegmentation/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "017",
+   "modality": "CT",
+   "description": "Contrast-enhanced (portal venous) abdominal CT with manual segmentations of 13 abdominal organs, from the Abdomen part of the MICCAI 2015 'Multi-Atlas Labeling Beyond the Cranial Vault' challenge (BTCV, Vanderbilt University Medical Center). The 30 BTCV training cases (original img00XX ids) are in imagesTr/labelsTr; the unlabeled challenge test images are in imagesTs.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/btcv/README.md",
+    "note": "training data: unknown"
+   },
+   "references": [
+    "Landman BA, Xu Z, Iglesias JE, Styner M, Langerak TR, Klein A (2015). MICCAI Multi-Atlas Labeling Beyond the Cranial Vault - Workshop and Challenge. Synapse. https://doi.org/10.7303/syn3193805"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8378696785562153,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/resolve/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a/Dataset017_AbdominalOrganSegmentation/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1292,
+     "sha256": "10b1f0ba2ac791295559dc6cdeea8c9e1616d17c9d93b413fee44267fedd61f3"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/resolve/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a/Dataset017_AbdominalOrganSegmentation/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16386,
+     "sha256": "24d659c2cc42c300adb9f55af7aa8660e802247ae3592fb5273eb3d9b55fcf29"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/resolve/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a/Dataset017_AbdominalOrganSegmentation/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204498594,
+     "sha256": "9a489642a4c4437c9d8ff05aba2afb4c24a1cfba41bb3a31b3b5ad66658529f0"
+    }
+   },
+   "weights_sha256": "2a0188aa6caf54550adc8e5d240c64077e5a59476809cd0633709c760abba012"
+  },
+  "covid-19-20": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20",
+   "revision": "ba04c2cfcb80dc6151424516f04a81bf7d6620c2",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/tree/ba04c2cfcb80dc6151424516f04a81bf7d6620c2",
+   "tag": "ba04c2cfcb80",
+   "folder": "Dataset054_Covid-19-20_v2/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "054",
+   "modality": "CT",
+   "description": "Unenhanced chest CT of patients with RT-PCR-confirmed SARS-CoV-2 infection, with segmentations of all COVID-19 lung lesions, from the COVID-19-20 Lung CT Lesion Segmentation Challenge (MICCAI 2020). Images come from the TCIA collection \"CT Images in COVID-19\"; lesion masks were pre-segmented by an NVIDIA/NIH model and corrected by board-certified radiologists. imagesTr/labelsTr hold the 199 labeled challenge training cases; the 50 unlabeled challenge validation cases are in imagesVal (ignored by nnU-Net).",
+   "license": {
+    "weights": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/covid-19-20/README.md",
+    "note": "training data: mixed, see license_per_data_source | by source: images (TCIA CT Images in COVID-19): CC-BY-4.0; labels (COVID-19-20 annotations): CC0-1.0 | required acknowledgement: The Multi-national NIH Consortium for CT AI in COVID-19."
+   },
+   "references": [
+    "Roth HR, Xu Z, Tor-Díez C, Sanchez Jacob R, Zember J, Molto J, Li W, Xu S, Turkbey B, Turkbey E, Yang D, Harouni A, Rieke N, Hu S, Isensee F, Tang C, Yu Q, Sölter J, Zheng T, Liauchuk V, Zhou Z, Moltz JH, Oliveira B, Xia Y, Maier-Hein KH, Li Q, Husch A, Zhang L, Kovalev V, Kang L, Hering A, Vilaça JL, Flores M, Xu D, Wood B, Linguraru MG (2022). Rapid artificial intelligence solutions in a pandemic - The COVID-19-20 Lung CT Lesion Segmentation Challenge. Medical Image Analysis 82, 102605. https://doi.org/10.1016/j.media.2022.102605 (preprint: https://doi.org/10.21203/rs.3.rs-571332/v1)",
+    "An P, Xu S, Harmon SA, Turkbey EB, Sanford TH, Amalou A, Kassin M, Varble N, Blain M, Anderson V, Patella F, Carrafiello G, Turkbey BT, Wood BJ (2020). CT Images in COVID-19 [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.GQRY-NC81",
+    "Clark K, Vendt B, Smith K, Freymann J, Kirby J, Koppel P, Moore S, Phillips S, Maffitt D, Pringle M, Tarbox L, Prior F (2013). The Cancer Imaging Archive (TCIA): Maintaining and Operating a Public Information Repository. Journal of Digital Imaging 26(6), 1045-1057. https://doi.org/10.1007/s10278-013-9622-7"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7460950971580323,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/resolve/ba04c2cfcb80dc6151424516f04a81bf7d6620c2/Dataset054_Covid-19-20_v2/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 2276,
+     "sha256": "0ae1c4e3da4c6c75b27b6bb153b941d21ff402fdf353da71667adf8eea3c48c0"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/resolve/ba04c2cfcb80dc6151424516f04a81bf7d6620c2/Dataset054_Covid-19-20_v2/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16369,
+     "sha256": "76a1adaef61d76be724f1d148e83c74394d967a5079d143fe87d490d1789818f"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/resolve/ba04c2cfcb80dc6151424516f04a81bf7d6620c2/Dataset054_Covid-19-20_v2/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 203071725,
+     "sha256": "863d00014284cea3fd556212802a8788eb8919fc7452dc4095203ab1a6a8ca33"
+    }
+   },
+   "weights_sha256": "fb718e7507e27269303207d7e554fc12d7cdaa2cd2dd2c8d9e6b5472c6d05d11"
+  },
+  "ctspine1k": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k",
+   "revision": "8ddd0c4737ebca3252eb376a6d98d304deaee9dc",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/tree/8ddd0c4737ebca3252eb376a6d98d304deaee9dc",
+   "tag": "8ddd0c4737eb",
+   "folder": "Dataset210_CTSpine1k/nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "210",
+   "modality": "CT",
+   "description": "CT scans with vertebra-level segmentations (C1-L6) from the CTSpine1K dataset: 1005 volumes from four public sources (case prefixes COLONOG__ = TCIA CT COLONOGRAPHY, 784; HNSCC-3DCT-RT__ = TCIA HNSCC-3DCT-RT, 31; MSD-T10__ = Medical Segmentation Decathlon Task03 liver, 150; COVID-19__ = TCIA CT Images in COVID-19, 40). Images and labels taken 1:1 from the Hugging Face copy of CTSpine1K, all cases in imagesTr; the CTSpine1K train/test split is not applied.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/ctspine1k/README.md",
+    "note": "training data: CC-BY-NC-SA (version not stated) | by source: COLONOG (TCIA CT COLONOGRAPHY): CC-BY-3.0; HNSCC-3DCT-RT (TCIA): NIH Controlled Data Access Policy; MSD-T10 (Medical Segmentation Decathlon Task03 liver): CC-BY-SA-4.0; COVID-19 (TCIA CT Images in COVID-19): CC-BY-4.0; CTSpine1K annotations and redistribution: CC-BY-NC-SA (version not stated)"
+   },
+   "references": [
+    "Deng Y, Wang C, Hui Y, et al. (2021). CTSpine1K: A Large-Scale Dataset for Spinal Vertebrae Segmentation in Computed Tomography. arXiv:2105.14711. https://doi.org/10.48550/arXiv.2105.14711",
+    "Smith K, Clark K, Bennett W, et al. (2015). Data From CT COLONOGRAPHY (ACRIN 6664) (Version 2) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1",
+    "Bejarano T, De Ornelas-Couto M, Mihaylov IB (2018). Head-and-neck squamous cell carcinoma patients with CT taken during pre-treatment, mid-treatment, and post-treatment (HNSCC-3DCT-RT) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2018.13upr2xf",
+    "An P, Xu S, Harmon SA, et al. (2020). CT Images in COVID-19 [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.GQRY-NC81",
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8583849733759376,
+   "nnunet_version": "2.9.0",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/resolve/8ddd0c4737ebca3252eb376a6d98d304deaee9dc/Dataset210_CTSpine1k/nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 2890,
+     "sha256": "a1513a83cb63e975c6e8c1193f263ec514c8968f62e7a3086bcd6f6e45ff8cfd"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/resolve/8ddd0c4737ebca3252eb376a6d98d304deaee9dc/Dataset210_CTSpine1k/nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16351,
+     "sha256": "b694d4042f9f7922f07c621f6c86f1c49736d5d455b7c9c0a97ba395c5dadd9c"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/resolve/8ddd0c4737ebca3252eb376a6d98d304deaee9dc/Dataset210_CTSpine1k/nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205686199,
+     "sha256": "ddf622db30ab14e44789927537e7ca822e48497274ac74ec803fb96bfad41283"
+    }
+   },
+   "weights_sha256": "bb177ad2bf6b4a793326c66a6c84bab9ff518bee43cc071f64c91fc54186eab7"
+  },
+  "curvas": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas",
+   "revision": "0582a63f63892877ed48a0d381cbd724d42b150d",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/tree/0582a63f63892877ed48a0d381cbd724d42b150d",
+   "tag": "0582a63f6389",
+   "folder": "Dataset100_CURVAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "100",
+   "modality": "CT",
+   "description": "Contrast-enhanced portal venous phase abdominal CT from the CURVAS challenge (MICCAI 2024, University Hospital Erlangen) with segmentation of pancreas, kidneys (both in one label) and liver, each CT annotated independently by three radiologists. Contains the 20 public training CTs; the dataset key lists every CT three times, once per annotator (60 training entries).",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/curvas/README.md",
+    "note": "training data: CC-BY-NC-4.0"
+   },
+   "references": [
+    "Riera-Marin M, Kleiss J-M, Aubanell A, Antolin A, Moreno-Vedia J, Rodriguez-Comas J, Sikha OK, May M, Garcia-Lopez J, Galdran A, González Ballester MA (2026). A MultiRater MultiOrgan Abdominal CT Dataset for Calibration Analysis and Uncertainty Modeling in Segmentation. Scientific Data 13, 156. https://doi.org/10.1038/s41597-025-06473-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9475364014268371,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/resolve/0582a63f63892877ed48a0d381cbd724d42b150d/Dataset100_CURVAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1135,
+     "sha256": "f40e71f9a5c0e4b744c380ff7b580fc4e68933165287798bef9ee8a9abd99ead"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/resolve/0582a63f63892877ed48a0d381cbd724d42b150d/Dataset100_CURVAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16421,
+     "sha256": "302545b6ef892a9d5a228f261fe190bc39b8be120434f5fac62e0b911ef5f2f3"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/resolve/0582a63f63892877ed48a0d381cbd724d42b150d/Dataset100_CURVAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205269260,
+     "sha256": "ad57921450573e37800c5ce30160fa20c8c650549f52bf86ec50de4cca3cf2d5"
+    }
+   },
+   "weights_sha256": "10309819c8a2417a1b623082ada8083e9a3f1134ddb89ed4a6917781e4f12655"
+  },
+  "flare2022": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022",
+   "revision": "7660aeaa2e7dcdcc42f8d8b8e766d194449161a8",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/tree/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8",
+   "tag": "7660aeaa2e7d",
+   "folder": "Dataset650_FLARE2022/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "650",
+   "modality": "CT",
+   "description": "Abdominal CT with 13 organ labels (liver, kidneys, spleen, pancreas, aorta, inferior vena cava, adrenal glands, gallbladder, esophagus, stomach, duodenum). These are the 50 labeled training cases of the MICCAI FLARE 2022 challenge (Zenodo record 7860267): images and pancreas annotations from the Medical Segmentation Decathlon Task07 Pancreas, the other organ annotations from the AbdomenCT-1K team. The 2000 unlabeled FLARE22 training cases and the validation/test sets are not included.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/flare2022/README.md",
+    "note": "training data: mixed, see license_per_data_source | by source: images and pancreas labels (MSD Task07 Pancreas): CC-BY-SA-4.0; labels of the other 12 organs (AbdomenCT-1K): research purpose only | Notice: the labels of the 12 organs other than the pancreas come from AbdomenCT-1K, which is released for research purposes only."
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9",
+    "Ma J, Zhang Y, Gu S, Zhu C, Ge C, Zhang Y, An X, Wang C, Wang Q, Liu X, Cao S, Zhang Q, Liu S, Wang Y, Li Y, He J, Yang X (2022). AbdomenCT-1K: Is Abdominal Organ Segmentation a Solved Problem? IEEE Transactions on Pattern Analysis and Machine Intelligence 44(10), 6695-6714. https://doi.org/10.1109/TPAMI.2021.3100536"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9399410918304713,
+   "nnunet_version": "2.9.0",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/resolve/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8/Dataset650_FLARE2022/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 2095,
+     "sha256": "66a5d1c33eca9b6ab77f747d3a2dfa2a33698e7e3a73923bc988d1ed66a1adfb"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/resolve/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8/Dataset650_FLARE2022/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 11529,
+     "sha256": "2ebfe5eaaf61365e342a5fbb637433af35426038473854245d7c4e0eac3afbf3"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/resolve/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8/Dataset650_FLARE2022/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 282838647,
+     "sha256": "e29ee61f986837423b4e0b0e6edf8ac1072f19ebd70e4c2a5c778eba952bd7f9"
+    }
+   },
+   "weights_sha256": "82e9bb5788dd2783ce5242570939aca382ca4a426cd598f0f3430090280d4284"
+  },
+  "hanseg-ct": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct",
+   "revision": "175545f58ebb904e3adff54f8bc18c660ca2f7e3",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/tree/175545f58ebb904e3adff54f8bc18c660ca2f7e3",
+   "tag": "175545f58ebb",
+   "folder": "Dataset702_HanSeg_ct/nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres",
+   "dataset_id": "702",
+   "modality": "CT",
+   "description": "Head and neck CT of the 42 public training patients of the HaN-Seg dataset (University of Ljubljana and Institute of Oncology Ljubljana) with 30 organs at risk. HaN-Seg also contains a T1-weighted MRI of each patient, which these models do not use.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/hanseg-ct/README.md",
+    "note": "training data: CC-BY-NC-ND-4.0"
+   },
+   "references": [
+    "Podobnik, G., Strojan, P., Peterlin, P., Ibragimov, B., & Vrtovec, T. (2023). HaN-Seg: The head and neck organ-at-risk CT and MR segmentation dataset. Medical Physics, 50(3), 1917-1927. https://doi.org/10.1002/mp.16197"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7493052687781857,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/resolve/175545f58ebb904e3adff54f8bc18c660ca2f7e3/Dataset702_HanSeg_ct/nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres/dataset.json",
+     "size": 1589,
+     "sha256": "e0c7b98a5071f0900453b17d3859060983fca7e21ef1419b0effdf76552ee59c"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/resolve/175545f58ebb904e3adff54f8bc18c660ca2f7e3/Dataset702_HanSeg_ct/nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres/plans.json",
+     "size": 16613,
+     "sha256": "3604700aa943d854eea71a5df1dfb313f2576bc2b218a8949694fcd1efd23ac4"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/resolve/175545f58ebb904e3adff54f8bc18c660ca2f7e3/Dataset702_HanSeg_ct/nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 62332478,
+     "sha256": "fa919199e04e499b6759aa23a188e485e2c435c3944fd05bd17a6f28c648e515"
+    }
+   },
+   "weights_sha256": "05ed5ed9d6cec533cdaffd4a303fc3441dccb4ab6c5df70740bb82a80ddedc88"
+  },
+  "imagecas": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas",
+   "revision": "de476001c2d4709bf2067826fd75986420788fe6",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/tree/de476001c2d4709bf2067826fd75986420788fe6",
+   "tag": "de476001c2d4",
+   "folder": "Dataset175_ImageCAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "175",
+   "modality": "CT",
+   "description": "Coronary CT angiography (CTA) of 1000 patients with binary coronary artery segmentations, from the public ImageCAS dataset (released on Kaggle).",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/imagecas/README.md",
+    "note": "training data: CC-BY-NC-4.0"
+   },
+   "references": [
+    "Zeng A, Wu C, Lin G, et al. (2023). ImageCAS: A large-scale dataset and benchmark for coronary artery segmentation based on computed tomography angiography images. Computerized Medical Imaging and Graphics 109, 102287. https://doi.org/10.1016/j.compmedimag.2023.102287"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.838081619064609,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/resolve/de476001c2d4709bf2067826fd75986420788fe6/Dataset175_ImageCAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 816,
+     "sha256": "408babbc7ecacdf95418c143056715c33937d57c6d6bb2a6666763fadb6bc942"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/resolve/de476001c2d4709bf2067826fd75986420788fe6/Dataset175_ImageCAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16354,
+     "sha256": "95f8c7291b4c9f77adce5c1f1d11b0afe864859dd32aef7ff12a03e4fc649c02"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/resolve/de476001c2d4709bf2067826fd75986420788fe6/Dataset175_ImageCAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205225741,
+     "sha256": "69a71ddc4b116e507180b9d0be2cff632967031ed0befad3bb82856b18a95eb9"
+    }
+   },
+   "weights_sha256": "917a6aa066ccbae7b86cd72054a3765a8893f3b02a8ef7ecedef081ff26f94cb"
+  },
+  "kipa2022": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022",
+   "revision": "e96713acbe19bc315e7ac682c96a10dcfec1b4b6",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/tree/e96713acbe19bc315e7ac682c96a10dcfec1b4b6",
+   "tag": "e96713acbe19",
+   "folder": "Dataset104_kipa22/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "104",
+   "modality": "CT",
+   "description": "Abdominal CT angiography (CTA) of renal cancer patients with labels for renal vein, kidney, renal artery and kidney tumor from the MICCAI KiPA22 (Kidney PArsing) challenge. Contains the 70 official training cases; the 30 open-test and 30 closed-test cases are not included.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/kipa2022/README.md",
+    "note": "training data: CC-BY-NC-ND (version not stated) + KiPA22 challenge rules"
+   },
+   "references": [
+    "He Y, Yang G, Yang J, Ge R, Kong Y, Zhu X, Zhang S, Shao P, Shu H, Dillenseger JL, Coatrieux JL, Li S (2021). Meta grayscale adaptive network for 3D integrated renal structures segmentation. Medical Image Analysis 71, 102055. https://doi.org/10.1016/j.media.2021.102055",
+    "He Y, Yang G, Yang J, Chen Y, Kong Y, Wu J, Tang L, Zhu X, Dillenseger JL, Shao P, Zhang S, Shu H, Coatrieux JL, Li S (2020). Dense biased networks with deep priori anatomy and hard region adaptation: Semi-supervised learning for fine renal artery segmentation. Medical Image Analysis 63, 101722. https://doi.org/10.1016/j.media.2020.101722",
+    "Shao P, Qin C, Yin C, Meng X, Ju X, Li J, Lv Q, Zhang W, Xu Z (2011). Laparoscopic partial nephrectomy with segmental renal artery clamping: technique and clinical outcomes. European Urology 59(5), 849-855. https://doi.org/10.1016/j.eururo.2010.11.037",
+    "Shao P, Tang L, Li P, Xu Y, Qin C, Cao Q, Ju X, Meng X, Lv Q, Li J, et al. (2012). Precise segmental renal artery clamping under the guidance of dual-source computed tomography angiography during laparoscopic partial nephrectomy. European Urology 62(6), 1001-1008. https://doi.org/10.1016/j.eururo.2012.05.056"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8968423401370199,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/resolve/e96713acbe19bc315e7ac682c96a10dcfec1b4b6/Dataset104_kipa22/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1962,
+     "sha256": "9f792c96c2d7ef72c1865dee41a996db2b51ae2057e42d1b0ff1d05155ed6b39"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/resolve/e96713acbe19bc315e7ac682c96a10dcfec1b4b6/Dataset104_kipa22/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 10571,
+     "sha256": "5185120922ff99f73f2eae4921ffdca80ee545f1b78f4a317164c1534eba2c38"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/resolve/e96713acbe19bc315e7ac682c96a10dcfec1b4b6/Dataset104_kipa22/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204470573,
+     "sha256": "dd5166af9c28748b7de646dcf527563b6d7823999b7a241f74326dcc78c71f6e"
+    }
+   },
+   "weights_sha256": "874a71b066de9b597e6d5b9c8ef52a94159c7fad6bda70a45a437da7bbe6a77e"
+  },
+  "kits2019": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019",
+   "revision": "ed32588556da7e6f96e340ded65352f25c266b71",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/tree/ed32588556da7e6f96e340ded65352f25c266b71",
+   "tag": "ed32588556da",
+   "folder": "Dataset064_KiTS_labelsFixed/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "064",
+   "modality": "CT",
+   "description": "Contrast-enhanced (late arterial) abdominal CT with kidney and kidney tumor segmentations from the KiTS19 challenge (University of Minnesota). Contains the 210 KiTS19 training cases with labels from the kits19 GitHub repository after the label corrections made by the organizers (downloaded 2020-01-06), plus the 90 unlabeled KiTS19 test images in imagesTs.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/kits2019/README.md",
+    "note": "training data: CC-BY-NC-SA-4.0"
+   },
+   "references": [
+    "Heller N, Isensee F, Maier-Hein KH, Hou X, Xie C, Li F, Nan Y, Mu G, Lin Z, Han M, et al. (2021). The state of the art in kidney and kidney tumor segmentation in contrast-enhanced CT imaging: Results of the KiTS19 challenge. Medical Image Analysis 67, 101821. https://doi.org/10.1016/j.media.2020.101821",
+    "Heller N, Sathianathen N, Kalapara A, Walczak E, Moore K, Kaluzniak H, Rosenberg J, Blake P, Rengel Z, Oestreich M, et al. (2019). The KiTS19 Challenge Data: 300 Kidney Tumor Cases with Clinical Context, CT Semantic Segmentations, and Surgical Outcomes. arXiv:1904.00445. https://doi.org/10.48550/arXiv.1904.00445"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9089647206033618,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/resolve/ed32588556da7e6f96e340ded65352f25c266b71/Dataset064_KiTS_labelsFixed/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1384,
+     "sha256": "173e2be4b3b0a267e12f82d0a491f59bd062e82b5e84a6f77233e347b37a7381"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/resolve/ed32588556da7e6f96e340ded65352f25c266b71/Dataset064_KiTS_labelsFixed/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16326,
+     "sha256": "76c01edd541bd98db52550ddad15cf08910bfbdbc996818ca3d6cd250b509918"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/resolve/ed32588556da7e6f96e340ded65352f25c266b71/Dataset064_KiTS_labelsFixed/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205247903,
+     "sha256": "57d6cf7f5839b71736a7e8bd51448fa654c783bfeb728101f0ec72df585b5db8"
+    }
+   },
+   "weights_sha256": "dcf3943b18f738a1058e07bb842ac4fe4312623774241c3a63938f50f72881e6"
+  },
+  "kits2021": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021",
+   "revision": "f47875527029c2ae1616a89847ccff590204ff41",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/tree/f47875527029c2ae1616a89847ccff590204ff41",
+   "tag": "f47875527029",
+   "folder": "Dataset135_KiTS2021/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "135",
+   "modality": "CT",
+   "description": "Contrast-enhanced (corticomedullary/late arterial phase) abdominal CT with kidney, kidney tumor and kidney cyst segmentations from the KiTS21 challenge (300 cases: the 210 KiTS19 training and 90 KiTS19 test patients, re-annotated). Each case was annotated by several annotators; the labels are the official voxel-wise majority-vote aggregation (aggregated_MAJ_seg).",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/kits2021/README.md",
+    "note": "training data: CC-BY-NC-SA-4.0"
+   },
+   "references": [
+    "Heller N, Isensee F, Maier-Hein KH, Hou X, Xie C, Li F, Nan Y, Mu G, Lin Z, Han M, et al. (2021). The state of the art in kidney and kidney tumor segmentation in contrast-enhanced CT imaging: Results of the KiTS19 challenge. Medical Image Analysis 67, 101821. https://doi.org/10.1016/j.media.2020.101821"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7848161183343739,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/resolve/f47875527029c2ae1616a89847ccff590204ff41/Dataset135_KiTS2021/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1078,
+     "sha256": "940b2f504916801a9ee864d1fd4fd3fa4f32146be7ee9b67d73ad40a0c48d6c6"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/resolve/f47875527029c2ae1616a89847ccff590204ff41/Dataset135_KiTS2021/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16321,
+     "sha256": "2b757cd7acbb69c469bd53f22a516072067ce88d68772d9ea9037dd5334cf782"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/resolve/f47875527029c2ae1616a89847ccff590204ff41/Dataset135_KiTS2021/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205269051,
+     "sha256": "e90e679ef5cc0f18fff77b4a3dbd024a490cffa87027dd2efb5f9b088381d972"
+    }
+   },
+   "weights_sha256": "5283f94c98c740bb9cd0b17d4a396ed2c56320080468e2d7ac547744e3c230d7"
+  },
+  "lidc-idri": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri",
+   "revision": "5049c0a96718c3dd897a51a3df9bb03b74721ac7",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/tree/5049c0a96718c3dd897a51a3df9bb03b74721ac7",
+   "tag": "5049c0a96718",
+   "folder": "Dataset237_LIDC/nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "237",
+   "modality": "CT",
+   "description": "Thoracic CT scans from the LIDC-IDRI collection (TCIA), one scan per patient (1010 cases), with lung nodule labels regenerated from the original reader annotations (TCIA LIDC-XML-only.zip): nodule = voxels inside the 'nodule >= 3 mm' outlines of at least 2 of the 4 readers, ignore = nodules outlined by only one reader and small (< 3 mm) nodules. This dataset supersedes Dataset022_LIDC, whose masks were made by an undocumented procedure. Images are referenced from Dataset022_LIDC via the dataset key; only the labels are stored here, except for LIDC-IDRI-0085 and 0672, whose images are truncated in Dataset022_LIDC and were converted from DICOM into imagesTr.",
+   "license": {
+    "weights": "CC-BY-3.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/lidc-idri/README.md",
+    "note": "training data: CC-BY-3.0"
+   },
+   "references": [
+    "Armato SG 3rd, McLennan G, Bidaut L, McNitt-Gray MF, Meyer CR, Reeves AP, et al. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX",
+    "Armato SG 3rd, McLennan G, Bidaut L, McNitt-Gray MF, Meyer CR, Reeves AP, et al. (2011). The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): A Completed Reference Database of Lung Nodules on CT Scans. Medical Physics 38(2), 915-931. https://doi.org/10.1118/1.3528204"
+   ],
+   "variant": "nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.600396567103091,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/resolve/5049c0a96718c3dd897a51a3df9bb03b74721ac7/Dataset237_LIDC/nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1580,
+     "sha256": "11b78cbedb8ea37ea292c0a4f18fba5751cf18afcd4e87ad9bafad14f3a7fc40"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/resolve/5049c0a96718c3dd897a51a3df9bb03b74721ac7/Dataset237_LIDC/nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16761,
+     "sha256": "b2fd178a2085d050a44cee80576fc8f21aac9d26ab3ff3f506bbb355ddcfd635"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/resolve/5049c0a96718c3dd897a51a3df9bb03b74721ac7/Dataset237_LIDC/nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205226501,
+     "sha256": "f59e1710882a4582e8f20cd68ac72933c4efa869d0a0bc67abbaf2a2a78a1923"
+    }
+   },
+   "weights_sha256": "0748d430159c4a7424492bb3cfa1c37589bb91bc014854a2b93fc90dd2635a9a"
+  },
+  "mouse-tumor-ct": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct",
+   "revision": "2b801043342c8e265a8b48bdb881977afb1ae793",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/tree/2b801043342c8e265a8b48bdb881977afb1ae793",
+   "tag": "2b801043342c",
+   "folder": "Dataset081_MouseTumorCT/nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "dataset_id": "081",
+   "modality": "CT",
+   "description": "Preclinical whole-body micro-CT (Siemens Inveon, 0.21 mm isotropic) of athymic nude mice with subcutaneous human xenograft tumors, with tumor segmentations (University of Copenhagen / Rigshospitalet). All 452 scans of 223 mice from the published database, one tumor label per scan.",
+   "license": {
+    "weights": "CC-BY-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/mouse-tumor-ct/README.md",
+    "note": "training data: CC-BY (version not stated)"
+   },
+   "references": [
+    "Jensen M, Clemmensen A, Hansen JG, van Krimpen Mortensen J, Christensen EN, Kjaer A, Ripa RS (2024). 3D whole body preclinical micro-CT database of subcutaneous tumors in mice with annotations from 3 annotators. Scientific Data 11:1021. https://doi.org/10.1038/s41597-024-03814-y"
+   ],
+   "variant": "nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8976544480172688,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/resolve/2b801043342c8e265a8b48bdb881977afb1ae793/Dataset081_MouseTumorCT/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "size": 977,
+     "sha256": "4d5a86579d184d4d2786893b4574685ea5a80ace02fac57e033fe7d59dc7bce7"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/resolve/2b801043342c8e265a8b48bdb881977afb1ae793/Dataset081_MouseTumorCT/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "size": 15751,
+     "sha256": "266c2972a217d4b9d85378fae5f05c2c6b9d88e6fc763b6217170651a1b7b82f"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/resolve/2b801043342c8e265a8b48bdb881977afb1ae793/Dataset081_MouseTumorCT/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 61478901,
+     "sha256": "bb3994a3992680614af003fc75f1d6ff1fae5f5d257f8a912b1291c082bdac42"
+    }
+   },
+   "weights_sha256": "0a6f6d8ea992849cb305a672eb96209834b0d5810c9ff1fd2edd804eb88233e2"
+  },
+  "msd-colon": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon",
+   "revision": "99587ff9d151b943062b6fa783aa494b0f1fdbbd",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/tree/99587ff9d151b943062b6fa783aa494b0f1fdbbd",
+   "tag": "99587ff9d151",
+   "folder": "Dataset010_Colon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "010",
+   "modality": "CT",
+   "description": "CT of patients undergoing resection of primary colon cancer at Memorial Sloan Kettering Cancer Center (many scans from referring outside institutions, heterogeneous protocols), with segmentations of the primary colon tumor. This is Task10_Colon of the Medical Segmentation Decathlon (MSD), converted 1:1 from the MSD release: 126 labeled training cases in imagesTr/labelsTr, the 64 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-colon/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.480778491010286,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/resolve/99587ff9d151b943062b6fa783aa494b0f1fdbbd/Dataset010_Colon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1174,
+     "sha256": "3ff3fe92a1a1f146148c4c2ae6480376f6014ce71d5e2fca742f522cb28237d7"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/resolve/99587ff9d151b943062b6fa783aa494b0f1fdbbd/Dataset010_Colon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 11453,
+     "sha256": "57bb14a2f7822fde121f99271246fab4210e73e04b1595a7eb583950e3b9b732"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/resolve/99587ff9d151b943062b6fa783aa494b0f1fdbbd/Dataset010_Colon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 283391458,
+     "sha256": "5eac77511a57395ab5ab5a1ee09b4020dfacae2362191e0a93b6f71a1eaf7dc0"
+    }
+   },
+   "weights_sha256": "7ed909d9654cb497c23e9c30f38cf289dc9685d42ad9a65d32f034a572d1ae0c"
+  },
+  "msd-hepaticvessel": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel",
+   "revision": "df887f3a3be3b7a3cc396cfc68556658573c2736",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/tree/df887f3a3be3b7a3cc396cfc68556658573c2736",
+   "tag": "df887f3a3be3",
+   "folder": "Dataset008_HepaticVessel/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "008",
+   "modality": "CT",
+   "description": "Portal venous phase CT of patients with primary or metastatic liver tumors (cholangiocarcinoma, hepatocellular carcinoma, metastases) from Memorial Sloan Kettering Cancer Center, with segmentations of hepatic vessels and liver tumors. This is Task08_HepaticVessel of the Medical Segmentation Decathlon (MSD), converted 1:1 from the MSD release: 303 labeled training cases in imagesTr/labelsTr, the 140 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-hepaticvessel/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.6844090725974937,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/resolve/df887f3a3be3b7a3cc396cfc68556658573c2736/Dataset008_HepaticVessel/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1207,
+     "sha256": "9f1471181640c45b521a37c6e8067409e202c3f362943edff1584444817902f4"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/resolve/df887f3a3be3b7a3cc396cfc68556658573c2736/Dataset008_HepaticVessel/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16381,
+     "sha256": "201413d53fef22d7f3f306a58753a593bb2fa79462cf0adec48575ab147109a0"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/resolve/df887f3a3be3b7a3cc396cfc68556658573c2736/Dataset008_HepaticVessel/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204428487,
+     "sha256": "27a1cd2f64cf9f3f42907dc9851a42e8694aa3ed3afce577d2b3fe374789d3be"
+    }
+   },
+   "weights_sha256": "9e277c97f62864f1b70f3b3e90eace617af37bd48632f75a14c4bb1d87b2f745"
+  },
+  "msd-liver": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver",
+   "revision": "8a9c34f69c1f4181e55166eaeef1901ec9c6d73a",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/tree/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a",
+   "tag": "8a9c34f69c1f",
+   "folder": "Dataset003_Liver/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "003",
+   "modality": "CT",
+   "description": "Contrast-enhanced abdominal CT (mostly portal venous phase) of patients with primary liver cancer or liver metastases, with segmentations of the liver and liver tumors. This is Task03_Liver of the Medical Segmentation Decathlon (MSD), i.e. the LiTS (Liver Tumor Segmentation) challenge data from seven clinical sites. Converted 1:1 from the MSD release: 131 labeled training cases in imagesTr/labelsTr, the 70 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-liver/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8178330976126212,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/resolve/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a/Dataset003_Liver/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1206,
+     "sha256": "4ee2fa31d76f09def0cc3499ae3a7ccd44790fa450388edc08ff8ce7fd5f1422"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/resolve/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a/Dataset003_Liver/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16337,
+     "sha256": "2b71de250f9f2e409407103d6f39a3967733c5f8c9c77772e370033b2546d496"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/resolve/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a/Dataset003_Liver/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205247611,
+     "sha256": "2c4e921f098d4dc93f11db92ac5efdc1c8e3050c65396e0b8714f28e5f26a44d"
+    }
+   },
+   "weights_sha256": "1724182a6c6d4a74c201d96d2c77b927d488eb990679187571d4816b6fa82101"
+  },
+  "msd-lung": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung",
+   "revision": "583a9ce1f8ca59023671a367c09a83595a075b83",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/tree/583a9ce1f8ca59023671a367c09a83595a075b83",
+   "tag": "583a9ce1f8ca",
+   "folder": "Dataset006_Lung/nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "dataset_id": "006",
+   "modality": "CT",
+   "description": "Thin-section chest CT of patients with non-small cell lung cancer (Stanford University, publicly available on TCIA as NSCLC Radiogenomics) with lung tumor segmentations. This is Task06_Lung of the Medical Segmentation Decathlon (MSD), converted 1:1 from the MSD release: 63 labeled training cases in imagesTr/labelsTr, the 32 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-lung/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.6825927909673156,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/resolve/583a9ce1f8ca59023671a367c09a83595a075b83/Dataset006_Lung/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "size": 1100,
+     "sha256": "71a18259347138707a236887b7b504324a6f7c5c022d72ae92b5e65ab66b916b"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/resolve/583a9ce1f8ca59023671a367c09a83595a075b83/Dataset006_Lung/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "size": 16313,
+     "sha256": "0bf77b6255bc0009400c33c90752f3f1e47f60b348b276e2732ad54d281f0e36"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/resolve/583a9ce1f8ca59023671a367c09a83595a075b83/Dataset006_Lung/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 61888731,
+     "sha256": "e593d0e7f4221500948b1dd22ac94d24614728cff2cc050f44278f5fa83d4110"
+    }
+   },
+   "weights_sha256": "ad7aaf48780a51666a88dc60e92eabf1e082d0d477b28d3481731b45f86bf44a"
+  },
+  "msd-pancreas": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas",
+   "revision": "903b62121f8a17a886826d0e00b4c4163d0d4575",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/tree/903b62121f8a17a886826d0e00b4c4163d0d4575",
+   "tag": "903b62121f8a",
+   "folder": "Dataset007_Pancreas/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "007",
+   "modality": "CT",
+   "description": "Portal venous phase CT of patients undergoing resection of pancreatic masses (intraductal papillary mucinous neoplasms, pancreatic neuroendocrine tumors or pancreatic ductal adenocarcinoma) from Memorial Sloan Kettering Cancer Center, with segmentations of the pancreas and the pancreatic mass (cyst or tumor). This is Task07_Pancreas of the Medical Segmentation Decathlon (MSD), converted 1:1 from the MSD release: 281 labeled training cases in imagesTr/labelsTr, the 139 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-pancreas/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.674625806609771,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/resolve/903b62121f8a17a886826d0e00b4c4163d0d4575/Dataset007_Pancreas/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1275,
+     "sha256": "e8801e6d9e324c9afa0f20ea778a56b7c74eea7490f164ffe595ce7cd56657e5"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/resolve/903b62121f8a17a886826d0e00b4c4163d0d4575/Dataset007_Pancreas/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16377,
+     "sha256": "f751ca3b5ec052a88432d4a9156f3b551037bb78d03b4434a989527405f75d70"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/resolve/903b62121f8a17a886826d0e00b4c4163d0d4575/Dataset007_Pancreas/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204263466,
+     "sha256": "a57b3cab42609ac0318cb62a59c4a31799eee4ca35072aaea5884d37da9686d4"
+    }
+   },
+   "weights_sha256": "caabcd2fdfde8780224d2b920f06c117f561b9f82810dcecdd257b31db1aedb2"
+  },
+  "msd-spleen": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen",
+   "revision": "56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/tree/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e",
+   "tag": "56074c79848f",
+   "folder": "Dataset009_Spleen/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "009",
+   "modality": "CT",
+   "description": "Portal venous phase CT of patients undergoing chemotherapy for liver metastases at Memorial Sloan Kettering Cancer Center, with spleen segmentations. This is Task09_Spleen of the Medical Segmentation Decathlon (MSD), converted 1:1 from the MSD release: 41 labeled training cases in imagesTr/labelsTr, the 20 unlabeled MSD test cases in imagesTs.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/msd-spleen/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9706617511738794,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/resolve/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e/Dataset009_Spleen/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1084,
+     "sha256": "4224b97293e83fc962d6007794e7b40ed1c7647155a78d5bc0bfd951957d5fd3"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/resolve/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e/Dataset009_Spleen/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 11536,
+     "sha256": "99e7b43ab14ede0f960cc2fb47f1a7dd8811cbe69c91e33544108ea87e090045"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/resolve/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e/Dataset009_Spleen/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 283391482,
+     "sha256": "f171f20b94072f7c64cdfc2ff8872044c656806e47ca77e080ea222857fe86f4"
+    }
+   },
+   "weights_sha256": "811e3c06e0dd41aa944a8bae7aacc5cbac05e3293d749b9bf2530f6c9bd38064"
+  },
+  "nih-pancreas-ct": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct",
+   "revision": "246acb8c543f46504d7c0acf677e8ab59e84766e",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/tree/246acb8c543f46504d7c0acf677e8ab59e84766e",
+   "tag": "246acb8c543f",
+   "folder": "Dataset062_NIHPancreas/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "062",
+   "modality": "CT",
+   "description": "Contrast-enhanced abdominal CT of the NIH Clinical Center Pancreas-CT collection (TCIA; healthy kidney donors and patients without major abdominal pathology or pancreatic cancer) with manual pancreas segmentations. All 82 scans of the original release (pancreas_0001-0082), including cases #25 and #70 that TCIA removed from Version 2 as duplicates of case #2; no test set.",
+   "license": {
+    "weights": "CC-BY-3.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/nih-pancreas-ct/README.md",
+    "note": "training data: CC-BY-3.0"
+   },
+   "references": [
+    "Roth H, Farag A, Turkbey EB, Lu L, Liu J, Summers RM (2016). Data From Pancreas-CT (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.tNB1kqBU"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8685633083939722,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/resolve/246acb8c543f46504d7c0acf677e8ab59e84766e/Dataset062_NIHPancreas/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 948,
+     "sha256": "3565e38d5a96ce8f1d86efc60edfbf7ab45b7fe1ac9a387ba8a1b04adb213ed5"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/resolve/246acb8c543f46504d7c0acf677e8ab59e84766e/Dataset062_NIHPancreas/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 17070,
+     "sha256": "b5fad7294779e5d7188244e5e0bb7802cc3d7c32ab9957a0054115706edad980"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/resolve/246acb8c543f46504d7c0acf677e8ab59e84766e/Dataset062_NIHPancreas/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 282738818,
+     "sha256": "f576b7fa353f34d60f3041c7be3872b9f7f1ee3be8234091152f82239fa71d3b"
+    }
+   },
+   "weights_sha256": "955376592fd356894d64feb4b5c8bff142dea2bbc121ab840256f3705aed52cd"
+  },
+  "nsclc-radiomics": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics",
+   "revision": "aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/tree/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0",
+   "tag": "aa4d4bfa982b",
+   "folder": "Dataset874_NSCLC_Radiomics/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "874",
+   "modality": "CT",
+   "description": "Chest CT scans of non-small cell lung cancer patients with primary lung tumor segmentations from two TCIA collections: NSCLC-Radiomics (415 scans, radiation-oncologist GTV delineations) and NSCLC-Radiogenomics (88 scans). This folder holds no image files: the \"dataset\" key points to their copies in Dataset014_LesionCollection5K (FLARE 2024 pan-cancer training set). Despite the folder name, 88 cases come from NSCLC-Radiogenomics.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/nsclc-radiomics/README.md",
+    "note": "training data: CC-BY-NC-4.0 | by source: FLARE 2024 Task 1 training set (distribution used, via Dataset014_LesionCollection5K): CC-BY-NC-4.0; TCIA NSCLC-Radiomics: CC-BY-NC-3.0; TCIA NSCLC-Radiogenomics: CC-BY-3.0"
+   },
+   "references": [
+    "Aerts HJWL, Wee L, Rios Velazquez E, Leijenaar RTH, Parmar C, Grossmann P, Carvalho S, Bussink J, Monshouwer R, Haibe-Kains B, Rietveld D, Hoebers F, Rietbergen MM, Leemans CR, Dekker A, Quackenbush J, Gillies RJ, Lambin P (2014). Data From NSCLC-Radiomics (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.PF0M9REI",
+    "Bakr S, Gevaert O, Echegaray S, Ayers K, Zhou M, Shafiq M, Zheng H, Zhang W, Leung A, Kadoch M, Shrager J, Quon A, Rubin D, Plevritis S, Napel S (2017). Data for NSCLC Radiogenomics (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2017.7hs46erv"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.6496689554726991,
+   "nnunet_version": "2.9.0",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/resolve/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0/Dataset874_NSCLC_Radiomics/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1748,
+     "sha256": "4094fabb8e7015b4eedcfa92a3057fa5d05ea3331706193a9639bdb73d4af057"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/resolve/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0/Dataset874_NSCLC_Radiomics/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16339,
+     "sha256": "4511f6f6ed3128cc1796dbc6f0279f21c9d1481491935f079ae0e5f5e6d010f7"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/resolve/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0/Dataset874_NSCLC_Radiomics/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205226612,
+     "sha256": "8126ea9e4c36553442db00098f94f19abd8f81f008cf7021941beb2f2e6300c3"
+    }
+   },
+   "weights_sha256": "9859e045643a16efc9838c4c45b1ac8b9406b2dc427f4568fb0c0a973563b97b"
+  },
+  "panorama": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama",
+   "revision": "d348a65ed375e28cde517514bcfc117fcc41f485",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/tree/d348a65ed375e28cde517514bcfc117fcc41f485",
+   "tag": "d348a65ed375",
+   "folder": "Dataset147_PANORAMA/nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "dataset_id": "147",
+   "modality": "CT",
+   "description": "Contrast-enhanced abdominal CT from the PANORAMA challenge public training and development set (pancreatic ductal adenocarcinoma detection), with PDAC lesion, veins, arteries, pancreas parenchyma, pancreatic duct and common bile duct labels. Subset of the 482 cases that have a manually delineated PDAC lesion (385 from Radboudumc/UMCG, 97 from MSD Task07_Pancreas); the 1,756 cases that have only automatic labels in panorama_labels are not included. Only the lesion label is manual: labels 2-6 are automatic segmentations in all cases.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/panorama/README.md",
+    "note": "training data: CC-BY-NC-4.0 | by source: images: PANORAMA cohort (Radboudumc, UMCG): CC-BY-NC-4.0; images: MSD Task07_Pancreas, redistributed in PANORAMA: CC-BY-SA-4.0; labels: panorama_labels (manual lesions, automatic anatomy): CC-BY-NC-4.0"
+   },
+   "references": [
+    "Alves N, Schuurmans M, Rutkowski D, Saha A, Vendittelli P, Obuchowski N, Liedenbaum MH, Haldorsen IS, Molven A, Yakar D, et al. (2026). Artificial intelligence and radiologists in pancreatic cancer detection using standard of care CT scans (PANORAMA): an international, paired, non-inferiority, confirmatory, observational study. The Lancet Oncology 27(1), 116-124. https://doi.org/10.1016/S1470-2045(25)00567-4",
+    "Alves N, Schuurmans M, Rutkowski D, Yakar D, Haldorsen I, Liedenbaum M, Molven A, Vendittelli P, Litjens G, Hermans J, Huisman H (2024). The PANORAMA Study Protocol: Pancreatic Cancer Diagnosis - Radiologists Meet AI. Zenodo. https://doi.org/10.5281/zenodo.10599559",
+    "Simpson AL, Antonelli M, Bakas S, et al. (2019). A large annotated medical image dataset for the development and evaluation of segmentation algorithms. arXiv:1902.09063. https://doi.org/10.48550/arXiv.1902.09063",
+    "Antonelli M, Reinke A, Bakas S, et al. (2022). The Medical Segmentation Decathlon. Nature Communications 13, 4128. https://doi.org/10.1038/s41467-022-30695-9"
+   ],
+   "variant": "nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8048714123508395,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/resolve/d348a65ed375e28cde517514bcfc117fcc41f485/Dataset147_PANORAMA/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "size": 2404,
+     "sha256": "e0ac2264575039f854639d895612a0678a0fc80f9be2a9612dc47cff77caf0b2"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/resolve/d348a65ed375e28cde517514bcfc117fcc41f485/Dataset147_PANORAMA/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "size": 16288,
+     "sha256": "b1a392e06e3139225fdd9ad580ce04f36164ac988bc35aeece023619c7afcd6a"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/resolve/d348a65ed375e28cde517514bcfc117fcc41f485/Dataset147_PANORAMA/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 62651166,
+     "sha256": "6b0ccbfe0a8155f5249e64910e5d0904bd20c8be2bdf3f994c0fdbf14f84a516"
+    }
+   },
+   "weights_sha256": "2b6b8ed87c560dac8c44c652bf5d1ec60ee68542edc443f13a5eb9a6ce4fb74b"
+  },
+  "parse2022": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022",
+   "revision": "1b30394595ec0d37d52631840e2839c4867c4c47",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/tree/1b30394595ec0d37d52631840e2839c4867c4c47",
+   "tag": "1b30394595ec",
+   "folder": "Dataset110_Parse22/nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "dataset_id": "110",
+   "modality": "CT",
+   "description": "Contrast-enhanced CT pulmonary angiography (dual-source 64-slice CT, Harbin Medical University) from the PARSE 2022 challenge (Pulmonary ARtery SEgmentation, MICCAI 2022) with segmentation of the pulmonary artery tree. Contains the 100 training cases; the arteries are annotated completely, not cut off at a fixed branching level.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/parse2022/README.md",
+    "note": "training data: PARSE 2022 challenge rule agreement (signed for the DKFZ MIC division team; team use only, no redistribution)"
+   },
+   "references": [
+    "Luo G, Wang K, Liu J, Li S, Liang X, Li X, et al. (2023). Efficient automatic segmentation for multi-level pulmonary arteries: The PARSE challenge. arXiv:2304.03708. https://doi.org/10.48550/arXiv.2304.03708",
+    "Chu Y, Luo G, Zhou L, Cao S, Ma G, Meng X, et al. (2025). Deep learning-driven pulmonary artery and vein segmentation reveals demography-associated vasculature anatomical differences. Nature Communications 16, 2262. https://doi.org/10.1038/s41467-025-56505-6"
+   ],
+   "variant": "nnUNetTrainer__nnUNetPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8778134904254701,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/resolve/1b30394595ec0d37d52631840e2839c4867c4c47/Dataset110_Parse22/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json",
+     "size": 1285,
+     "sha256": "b09e7614426fc241cbc6dcc90a7ba71985c839f2ca29d7cd468d2324e9ca5ef8"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/resolve/1b30394595ec0d37d52631840e2839c4867c4c47/Dataset110_Parse22/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json",
+     "size": 16288,
+     "sha256": "ed493850829f2f156b9e6d4ea71a593f63cde39b3092ebdb5431416dfded3148"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/resolve/1b30394595ec0d37d52631840e2839c4867c4c47/Dataset110_Parse22/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 61888782,
+     "sha256": "a719baad1467c1ca4a66506a0c88bbd657dec463967c6b88f51de1d941a9721d"
+    }
+   },
+   "weights_sha256": "2c5234a043c16522377e66bc89b6aa641b023979e16d851520a5745c5cf3ca86"
+  },
+  "pddca": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca",
+   "revision": "5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/tree/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe",
+   "tag": "5ae9d7916a15",
+   "folder": "Dataset111_PDDCA/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "111",
+   "modality": "CT",
+   "description": "Head and neck CT from the RTOG 0522 trial (TCIA Head-Neck Cetuximab collection) with organ-at-risk contours re-drawn by the PDDCA team (MICCAI 2015 Head and Neck Auto-Segmentation Challenge): brainstem, optic chiasm, mandible, left/right optic nerves, parotid and submandibular glands. PDDCA v1.4.1 contains 48 patients; this folder has 47 (one case removed because of incorrect spacing/origin of its segmentation). The bony landmarks of PDDCA are not included.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/pddca/README.md",
+    "note": "training data: mixed, see license_per_data_source | by source: images (TCIA Head-Neck Cetuximab, RTOG 0522): NIH Controlled Data Access Policy (since 2022-01-06; dbGaP phs004225, consent group General Research Use); labels (PDDCA re-contouring, Sharp group, MGH): unknown (no license text; released as \"A Public Domain Database for Computational Anatomy\")"
+   },
+   "references": [
+    "Raudaschl, P. F., Zaffino, P., Sharp, G. C., Spadea, M. F., Chen, A., Dawant, B. M., et al. (2017). Evaluation of segmentation methods on head and neck CT: Auto-segmentation challenge 2015. Medical Physics, 44(5), 2020-2036. https://doi.org/10.1002/mp.12197",
+    "Bosch, W. R., Straube, W. L., Matthews, J. W., & Purdy, J. A. (2015). Head-Neck Cetuximab [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.7AKGJUPZ"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7374799249223974,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/resolve/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe/Dataset111_PDDCA/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1861,
+     "sha256": "644c720067f7200f025e18ac74f5835999f982d00f3f93ce213b8ecd5fbe17b6"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/resolve/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe/Dataset111_PDDCA/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16344,
+     "sha256": "e75ced4265c758a3fca96209dee45bbdec17646b515f4643cc064df013837a15"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/resolve/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe/Dataset111_PDDCA/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204576826,
+     "sha256": "2ace10ea047e27aab12e1dd2753a91c84df840fbd5ec148bcd8dc570806aebf2"
+    }
+   },
+   "weights_sha256": "6082e5e2dfe2517c4fb55c507381c6eb2c659f878dcda9a726f5bfe5ba624981"
+  },
+  "ribfrac": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac",
+   "revision": "326bc0f7edd730b705014c50e1165ae05c5e54ef",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/tree/326bc0f7edd730b705014c50e1165ae05c5e54ef",
+   "tag": "326bc0f7edd7",
+   "folder": "Dataset015_RibFrac/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "015",
+   "modality": "CT",
+   "description": "Chest-abdomen CT of the MICCAI 2020 RibFrac challenge with rib fracture segmentations: the 500 labeled cases (420 training and 80 validation cases of the challenge).",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/ribfrac/README.md",
+    "note": "training data: CC-BY-NC-4.0"
+   },
+   "references": [
+    "Yang J, Shi R, Jin L, et al. (2025). Deep Rib Fracture Instance Segmentation and Classification From CT on the RibFrac Challenge. IEEE Transactions on Medical Imaging 44(8), 3410-3427. https://doi.org/10.1109/TMI.2025.3565514",
+    "Jin L, Yang J, Kuang K, et al. (2020). Deep-learning-assisted detection and segmentation of rib fractures from CT scans: Development and validation of FracNet. eBioMedicine 62, 103106. https://doi.org/10.1016/j.ebiom.2020.103106"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.6777591490147266,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/resolve/326bc0f7edd730b705014c50e1165ae05c5e54ef/Dataset015_RibFrac/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1005,
+     "sha256": "fa44b6fb9c23933e09f0c48d6ff4f85d0f67b238d8abeda2658bd6ad706ace3c"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/resolve/326bc0f7edd730b705014c50e1165ae05c5e54ef/Dataset015_RibFrac/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16382,
+     "sha256": "a068ae17e8eecbd33eca63db620996917a5c99bc5da33073c3e63cb969a81caa"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/resolve/326bc0f7edd730b705014c50e1165ae05c5e54ef/Dataset015_RibFrac/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205226057,
+     "sha256": "51836ca303895dbb83f9f973fe3cd51895a5ee53a46d813488177a46549ae5ea"
+    }
+   },
+   "weights_sha256": "be84b3477bd18cb8d0e85058e4186090387ec6aa2e460a16c50e58098dc6abae"
+  },
+  "segrap2023": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023",
+   "revision": "92476bcd37d0d11ed690e6ff8ef5dde32bb670b5",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/tree/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5",
+   "tag": "92476bcd37d0",
+   "folder": "Dataset651_SegRap2023task1_onlyCT/nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "651",
+   "modality": "CT",
+   "description": "Non-contrast head and neck CT of the 120 training patients (nasopharyngeal carcinoma, Sichuan Cancer Hospital) of the SegRap2023 challenge, Task 1: 45 organs at risk encoded as the 54 non-overlapping sub-part labels of the official release (overlaps between neighbouring OARs, e.g. MiddleEar_ETbone_OverLap_L, are separate labels). Only the non-contrast CT is used (confirmed by the converter, Constantin Ulrich; the release also has a contrast-enhanced CT per patient); the GTVs of Task 2 are not included.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/segrap2023/README.md",
+    "note": "training data: SegRap2023 data use agreement (End-User Agreement: scientific research only, no commercial use, no redistribution)"
+   },
+   "references": [
+    "Luo, X., Fu, J., Zhong, Y., Liu, S., Han, B., Astaraki, M., Bendazzoli, S., Toma-Dasu, I., Ye, Y., Chen, Z., Xia, Y., Su, Y., et al. (2025). SegRap2023: A benchmark of organs-at-risk and gross tumor volume Segmentation for Radiotherapy Planning of Nasopharyngeal Carcinoma. Medical Image Analysis, 101, 103447. https://doi.org/10.1016/j.media.2024.103447"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8411693816875555,
+   "nnunet_version": "2.9.0",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/resolve/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5/Dataset651_SegRap2023task1_onlyCT/nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 2921,
+     "sha256": "e6dac85e58acc423bb83b6775e21685dd6a937c589e12f1f2d390849db2e43fd"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/resolve/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5/Dataset651_SegRap2023task1_onlyCT/nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16720,
+     "sha256": "bc03be43e196a915b0c0877bda0d17af9a26bdd9232ca9f28b831d27be60b412"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/resolve/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5/Dataset651_SegRap2023task1_onlyCT/nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 283369939,
+     "sha256": "d98c1192f106810d5ae4f44d6eec8b3d28034c473928acc7ca5e36eae667d9ec"
+    }
+   },
+   "weights_sha256": "8b91f4df385440535d947848f71a68558e4c5392a2b41f6c3ef0a0074bb66b95"
+  },
+  "segthor": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor",
+   "revision": "62fe12ada2848bf66b2d67bfa4c01d46f876fd7c",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/tree/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c",
+   "tag": "62fe12ada284",
+   "folder": "Dataset055_SegTHOR/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "055",
+   "modality": "CT",
+   "description": "Thoracic CT (with or without IV contrast) of non-small cell lung cancer patients referred for radiotherapy at Centre Henri Becquerel, Rouen, from the SegTHOR challenge (ISBI 2019), with manual segmentation of four organs at risk: esophagus, heart, trachea and aorta. imagesTr/labelsTr hold the 40 training patients and imagesTs the 20 test patients; labelsTs holds the official test ground truth, obtained from the organizers.",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/segthor/README.md",
+    "note": "training data: SegTHOR Data Use Agreement (research only, no redistribution, no commercial use) | Reports must state that the database is endorsed by Centre Henri Becquerel (CHB), Rouen. | Commercial use of tools developed with SegTHOR data requires a specific agreement with CHB."
+   },
+   "references": [
+    "Lambert Z, Petitjean C, Dubray B, Kuan S (2020). SegTHOR: Segmentation of Thoracic Organs at Risk in CT images. 2020 Tenth International Conference on Image Processing Theory, Tools and Applications (IPTA), 1-6. https://doi.org/10.1109/IPTA50016.2020.9286453"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.9153525819487671,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/resolve/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c/Dataset055_SegTHOR/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1200,
+     "sha256": "c0e8b984945a1f5fee0e31c0e6f8fabc7a065dfa5f25dbb941f4e3c51407f85c"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/resolve/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c/Dataset055_SegTHOR/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16381,
+     "sha256": "8e6f7926c43351d95fd9bf71bf60a1c1e027f3fae8297795e382fb12262b5e04"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/resolve/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c/Dataset055_SegTHOR/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204306557,
+     "sha256": "9890358ecd9eae9c7e35aee435ca1c1d1b108d2b910d58fb15d546b84cc41799"
+    }
+   },
+   "weights_sha256": "a6110cdc46d23b208ab78075fd101fe47c7263ee294be206156ef1abf9b00abc"
+  },
+  "toothfairy2": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2",
+   "revision": "226b649cce81c3c1d3c85f17b0fae379e86f1f80",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/tree/226b649cce81c3c1d3c85f17b0fae379e86f1f80",
+   "tag": "226b649cce81",
+   "folder": "Dataset119_ToothFairy2_All/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "119",
+   "modality": "CT",
+   "description": "Maxillofacial cone-beam CT (CBCT, 0.3 mm isotropic, HU-scaled) of the 480 training volumes of the ToothFairy2 challenge (MICCAI 2024, University of Modena and Reggio Emilia; set A 417 \"P\" volumes, set B 63 \"F\" volumes with larger field of view) with 42 classes: jaws, inferior alveolar canals, maxillary sinuses, pharynx, bridges, crowns, implants and all 32 teeth. Converted from the official mha release to NIfTI with the unused FDI-based label IDs removed so that IDs are consecutive 0-42.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/toothfairy2/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Bolelli, F., Lumetti, L., van Nistelrooij, N., Vinayahalingam, S., Di Bartolomeo, M., Marchesini, K., Pellacani, A., Candeloro, E., Rosati, G., Xi, T., Isensee, F., Kirchhoff, Y., Krämer, L., Rokuss, M., Ulrich, C., Maier-Hein, K., et al. (2026). Multi-structure segmentation in CBCT volumes: The ToothFairy2 challenge. Medical Image Analysis, 112, 104095. https://doi.org/10.1016/j.media.2026.104095",
+    "Bolelli, F., Marchesini, K., van Nistelrooij, N., Lumetti, L., Pipoli, V., Ficarra, E., Vinayahalingam, S., & Grana, C. (2025). Segmenting Maxillofacial Structures in CBCT Volumes. 2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5238-5248. https://doi.org/10.1109/CVPR52734.2025.00494",
+    "Lumetti, L., Pipoli, V., Bolelli, F., Ficarra, E., & Grana, C. (2024). Enhancing Patch-Based Learning for the Segmentation of the Mandibular Canal. IEEE Access, 12, 79014-79024. https://doi.org/10.1109/ACCESS.2024.3408629"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7654221340285045,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/resolve/226b649cce81c3c1d3c85f17b0fae379e86f1f80/Dataset119_ToothFairy2_All/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 3455,
+     "sha256": "79423675676ec46138eb4f6814f9875ed63314e80b168ee0ee983718df182d9a"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/resolve/226b649cce81c3c1d3c85f17b0fae379e86f1f80/Dataset119_ToothFairy2_All/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 10922,
+     "sha256": "2835c3357d84c9e8dd1500569a999faa8df4f84cdee5e1566f5b91eeeaa348e0"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/resolve/226b649cce81c3c1d3c85f17b0fae379e86f1f80/Dataset119_ToothFairy2_All/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205284041,
+     "sha256": "ae5a4262576dec4873a7ef98022d19f17d97dae2b824bd88cdc8e976230cc4b7"
+    }
+   },
+   "weights_sha256": "090f36795668448b5876fbec777009149383b76c6a6ae304209f3f56c8cbbe7b"
+  },
+  "toothfairy3": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3",
+   "revision": "ef35bd4739a4e2e90130355b6f9b1a559016b7a3",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/tree/ef35bd4739a4e2e90130355b6f9b1a559016b7a3",
+   "tag": "ef35bd4739a4",
+   "folder": "Dataset192_ToothFairy3/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "192",
+   "modality": "CT",
+   "description": "Maxillofacial cone-beam CT (CBCT, 0.3 mm isotropic, HU) of the 532 training volumes of the ToothFairy3 challenge (ODIN2025 at MICCAI 2025, University of Modena and Reggio Emilia; sets A/B = ToothFairy2 volumes, set C = 52 new volumes from a different scanner) with 77 classes: jaws, inferior alveolar, incisive and lingual canals, maxillary sinuses, pharynx, bridges, crowns, implants, all 32 teeth and their pulps. Label IDs were remapped from the official FDI-based IDs to consecutive IDs 0-77.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/toothfairy3/README.md",
+    "note": "training data: CC-BY-NC-SA-4.0"
+   },
+   "references": [
+    "Lumetti, L., Tan, Z. Q., Borghi, L., van Nistelrooij, N., Rosati, G., Addison, O., Li, Y., Vinayahalingam, S., Grana, C., & Bolelli, F. (2026). ToothFairy3: Scaling CBCT Maxillofacial Segmentation to 77 Classes with U-Mamba2. In Medical Image Computing and Computer Assisted Intervention - MICCAI 2026, Lecture Notes in Computer Science (pp. 646-656). Springer. https://doi.org/10.1007/978-3-032-38082-1_61",
+    "Bolelli, F., Lumetti, L., van Nistelrooij, N., Vinayahalingam, S., Di Bartolomeo, M., Marchesini, K., Pellacani, A., Candeloro, E., Rosati, G., Xi, T., Isensee, F., Kirchhoff, Y., Krämer, L., Rokuss, M., Ulrich, C., Maier-Hein, K., et al. (2026). Multi-structure segmentation in CBCT volumes: The ToothFairy2 challenge. Medical Image Analysis, 112, 104095. https://doi.org/10.1016/j.media.2026.104095",
+    "Bolelli, F., Marchesini, K., van Nistelrooij, N., Lumetti, L., Pipoli, V., Ficarra, E., Vinayahalingam, S., & Grana, C. (2025). Segmenting Maxillofacial Structures in CBCT Volumes. 2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5238-5248. https://doi.org/10.1109/CVPR52734.2025.00494",
+    "Lumetti, L., Pipoli, V., Bolelli, F., Ficarra, E., & Grana, C. (2024). Enhancing Patch-Based Learning for the Segmentation of the Mandibular Canal. IEEE Access, 12, 79014-79024. https://doi.org/10.1109/ACCESS.2024.3408629"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7418378376134377,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/resolve/ef35bd4739a4e2e90130355b6f9b1a559016b7a3/Dataset192_ToothFairy3/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 5492,
+     "sha256": "ca7008dcaa352f289cce4ffa60cb7d5e31b219c1902dda81118c4926521356df"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/resolve/ef35bd4739a4e2e90130355b6f9b1a559016b7a3/Dataset192_ToothFairy3/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 10920,
+     "sha256": "1fa3346fcc32bed631cf34d4ad4bd6cb515b9080dc23e7e0c47bde2e0c324f89"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/resolve/ef35bd4739a4e2e90130355b6f9b1a559016b7a3/Dataset192_ToothFairy3/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205857000,
+     "sha256": "f1eb4e69360d4d0b50dc8c563313e9d5024d9a3c7ba56e5ad46a1e7cb41564b5"
+    }
+   },
+   "weights_sha256": "9413bee59463ba04925ad8e837749398b3f3bf8d1189ea29d97a4df12f9f164a"
+  },
+  "trials2025-task3": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3",
+   "revision": "a4f5af61ed889a1400e5dc7632a47433a06a2bbb",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/tree/a4f5af61ed889a1400e5dc7632a47433a06a2bbb",
+   "tag": "a4f5af61ed88",
+   "folder": "Dataset372_TriALS_Task3_all_phases/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "372",
+   "modality": "CT",
+   "description": "Four-phase abdominal CT (non-contrast, arterial, portal venous, delayed) of 80 patients from the TriALS 2025 challenge (Task 3; multi-centre; the 80 patients of the TriALS release on Hugging Face, including the 60 Ain Shams patients of the TriALS 2024 training set). Each available phase volume is a separate single-channel training case (318 cases), paired with the lesion annotation of that phase (1) and a liver mask (2) generated with TotalSegmentator. Two broken phase volumes were excluded (318 instead of 80 x 4 = 320 cases).",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/trials2025-task3/README.md",
+    "note": "training data: CC-BY-NC-4.0"
+   },
+   "references": [
+    "Elbatel M, Ghonim M, Mao J, Lin Z, Eckstein K, et al. (2026). TriALS: Triphasic-Aided Liver Lesion Segmentation Benchmark in Non-Contrast CT. arXiv:2605.16572. https://doi.org/10.48550/arXiv.2605.16572"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7578753812240784,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/resolve/a4f5af61ed889a1400e5dc7632a47433a06a2bbb/Dataset372_TriALS_Task3_all_phases/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 1214,
+     "sha256": "59c2a0f65aafb825c932b1ac7489918cc2fffe7b693f4bb9cfaf63831d1e9123"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/resolve/a4f5af61ed889a1400e5dc7632a47433a06a2bbb/Dataset372_TriALS_Task3_all_phases/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16407,
+     "sha256": "a9eadf7449d3346e0c0638305f4e65d32266d273a7e22b1b61d147930be9dcf9"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/resolve/a4f5af61ed889a1400e5dc7632a47433a06a2bbb/Dataset372_TriALS_Task3_all_phases/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205247906,
+     "sha256": "1935ff38ca3501fcb2df8cd4fc65c4513010a94a7eff999ca6c687bd6deeb699"
+    }
+   },
+   "weights_sha256": "ca7a973b8e53d3d9ab7ac51ffdb7ebd2dcc097b00f293ee2fa0d62811e824bd0"
+  },
+  "veela": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_veela",
+   "revision": "552934d9fb8b694d1716f46d062b475f30f3f4a0",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/tree/552934d9fb8b694d1716f46d062b475f30f3f4a0",
+   "tag": "552934d9fb8b",
+   "folder": "Dataset164_VEELA2025/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "dataset_id": "164",
+   "modality": "CT",
+   "description": "Contrast-enhanced upper-abdominal CT (portal venous phase) of healthy potential living liver donors from Dokuz Eylul University, with segmentations of the liver, hepatic veins and portal veins from the VEELA 2025 challenge. VEELA re-uses the 40 CHAOS CT patients and the CHAOS train/test split: 20 labeled training cases in imagesTr/labelsTr and the 20 unlabeled challenge test cases in imagesTs. The challenge vessel labels (1 hepatic, 2 portal) were shifted to 2 and 3 and painted over the liver mask (label 1).",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/veela/README.md",
+    "note": "training data: mixed (see per source) | by source: images (CHAOS CT, Dokuz Eylul University): CC-BY-NC-SA-4.0; labels (VEELA 2025 liver and vessel annotations): no license stated by the challenge"
+   },
+   "references": [
+    "Toprak T, Yazıcı ZA, Öksüz İ, Koska İÖ, Bulucu P, Gezer NS, Beşenk U, Kavur AE, Conze PH, Ekenel HK, Dicle O, Selver MA (2025). VEELA Challenge - Vessel Extraction and Extrication for Liver Analysis. 2025 IEEE 35th International Workshop on Machine Learning for Signal Processing (MLSP), 1-6. https://doi.org/10.1109/MLSP62443.2025.11204261",
+    "Yazıcı ZA, Gezer NS, Öksüz İ, Koska İÖ, Toprak T, Bulucu P, Beşenk U, Kavur AE, Conze PH, Ekenel HK, Dicle O, et al. (2026). VEELA: A Clinically-Constrained Benchmark for Liver Vessel Segmentation in Computed Tomography Angiography. arXiv:2605.22357. https://doi.org/10.48550/arXiv.2605.22357",
+    "Kavur AE, Selver MA, Dicle O, Barış M, Gezer NS (2019). CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data (v1.03). Zenodo. https://doi.org/10.5281/zenodo.3362844"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8183096173862676,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/resolve/552934d9fb8b694d1716f46d062b475f30f3f4a0/Dataset164_VEELA2025/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json",
+     "size": 2102,
+     "sha256": "01cc4d7712146ffd4d352dbba6f342c1b6fff60039ed585f452d145cf1d6ab7f"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/resolve/552934d9fb8b694d1716f46d062b475f30f3f4a0/Dataset164_VEELA2025/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/plans.json",
+     "size": 16411,
+     "sha256": "27c27c935dbc2db6a7c15cd2e6b1aa11357107c6a333dbb14bd37699d6f1722d"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/resolve/552934d9fb8b694d1716f46d062b475f30f3f4a0/Dataset164_VEELA2025/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 204286081,
+     "sha256": "166c47031c073e9a973c99d8ec4a3d046a532d2747be6c9934911ddc7d4a1025"
+    }
+   },
+   "weights_sha256": "5bb1ae4e9fd7404155f6ff44ca3ea22276400e75e4644f44afa99a26f704bab0"
+  },
+  "verse2019": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019",
+   "revision": "11ef6c263c129458965151cceb18017aa1286577",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/tree/11ef6c263c129458965151cceb18017aa1286577",
+   "tag": "11ef6c263c12",
+   "folder": "Dataset078_VerSe2019/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "078",
+   "modality": "CT",
+   "description": "Spine CT (multi-detector CT, TUM Munich) of the VerSe 2019 challenge (MICCAI 2019) with vertebra-level segmentations (C1-L6). Subject-based (BIDS) release: 80 image series in imagesTr/labelsTr (training), 40 in imagesVal/labelsVal (former public test) and 40 in imagesTs/labelsTs (former hidden test), all labeled; patients with several series keep them in one split.",
+   "license": {
+    "weights": "CC-BY-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/verse2019/README.md",
+    "note": "training data: CC-BY-SA-4.0"
+   },
+   "references": [
+    "Löffler MT, Sekuboyina A, Jacob A, et al. (2020). A Vertebral Segmentation Dataset with Fracture Grading. Radiology: Artificial Intelligence 2(4), e190138. https://doi.org/10.1148/ryai.2020190138",
+    "Liebl H, Schinz D, Sekuboyina A, et al. (2021). A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Scientific Data 8, 284. https://doi.org/10.1038/s41597-021-01060-0",
+    "Sekuboyina A, Husseini ME, Bayat A, et al. (2021). VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Medical Image Analysis 73, 102166. https://doi.org/10.1016/j.media.2021.102166"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.7652422455418468,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/resolve/11ef6c263c129458965151cceb18017aa1286577/Dataset078_VerSe2019/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1809,
+     "sha256": "8fffda8ac5617ad1ac48421464a31a38ff4f997c3349a1ce99236189c544efcd"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/resolve/11ef6c263c129458965151cceb18017aa1286577/Dataset078_VerSe2019/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 10818,
+     "sha256": "7c9e26ceea6bd38845317fbeaf247b26c9b850593940e10d9bb0203a75f584e6"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/resolve/11ef6c263c129458965151cceb18017aa1286577/Dataset078_VerSe2019/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205728980,
+     "sha256": "0797caa1df209140a26866adad6bcc05d691d41991e43319161e432f33815a5d"
+    }
+   },
+   "weights_sha256": "912ded9fcb2facdbc6ce7076f61fe9c9579eb083e49fd94edc4df5561a13c3f9"
+  },
+  "verse2020": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020",
+   "revision": "3103cc739400250f1b047fe5ddb6e562855a4567",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/tree/3103cc739400250f1b047fe5ddb6e562855a4567",
+   "tag": "3103cc739400",
+   "folder": "Dataset079_VerSe2020/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "079",
+   "modality": "CT",
+   "description": "Spine CT (multi-detector CT, multi-vendor) of the VerSe 2020 challenge (MICCAI 2020) with vertebra-level segmentations (C1-L6, T13). Subject-based (BIDS) release without the VerSe 2019 patients: 61 image series in imagesTr/labelsTr (training), 80 in imagesVal/labelsVal and 73 in imagesTs/labelsTs, all labeled. VerSe 2020 contains 30 scans of Glocker's spine CT dataset (subjects named gl*), re-annotated by the VerSe team.",
+   "license": {
+    "weights": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/verse2020/README.md",
+    "note": "training data: CC-BY-SA-4.0 | by source: VerSe 2020 (TUM scans and all annotations): CC-BY-SA-4.0; Glocker spine CT (University of Washington images, gl* subjects): CC-BY-NC-ND-4.0 | 30 of the training series are Glocker spine CTs (sub-gl*) that Imperial College licenses under CC BY-NC-ND 4.0, so commercial use of these cases and of models trained on them is not allowed."
+   },
+   "references": [
+    "Löffler MT, Sekuboyina A, Jacob A, et al. (2020). A Vertebral Segmentation Dataset with Fracture Grading. Radiology: Artificial Intelligence 2(4), e190138. https://doi.org/10.1148/ryai.2020190138",
+    "Liebl H, Schinz D, Sekuboyina A, et al. (2021). A computed tomography vertebral segmentation dataset with anatomical variations and multi-vendor scanner data. Scientific Data 8, 284. https://doi.org/10.1038/s41597-021-01060-0",
+    "Sekuboyina A, Husseini ME, Bayat A, et al. (2021). VerSe: A Vertebrae labelling and segmentation benchmark for multi-detector CT images. Medical Image Analysis 73, 102166. https://doi.org/10.1016/j.media.2021.102166",
+    "Glocker B, Zikic D, Konukoglu E, Haynor DR, Criminisi A (2013). Vertebrae Localization in Pathological Spine CT via Dense Classification from Sparse Annotations. MICCAI 2013, LNCS 8150, 262-270. https://doi.org/10.1007/978-3-642-40763-5_33"
+   ],
+   "variant": "nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.6699499060282295,
+   "nnunet_version": "2.8.1",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/resolve/3103cc739400250f1b047fe5ddb6e562855a4567/Dataset079_VerSe2020/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 2379,
+     "sha256": "53eb3184487475c2af43d9a0b9f92b60e7ab90c2d9f01bd4cff864b60b0d1ec8"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/resolve/3103cc739400250f1b047fe5ddb6e562855a4567/Dataset079_VerSe2020/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16351,
+     "sha256": "8baea74ad907d4dd7b910cd499c9fa7551be388fc8117c618c43f7fd10849a3f"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/resolve/3103cc739400250f1b047fe5ddb6e562855a4567/Dataset079_VerSe2020/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205761638,
+     "sha256": "343130413bb8546a0e67f2d3d208f374442bff08b7e245c79282338c9d475496"
+    }
+   },
+   "weights_sha256": "6da50e6c31660c8c82f7ece3d17e9a76762d75b328afdf0f5a2f15d0667d4c2d"
+  },
+  "word": {
+   "repository": "https://huggingface.co/MIC-DKFZ/nnUNet_word",
+   "revision": "e160b9f812e88d8c052678beae7526394f5c33d1",
+   "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/tree/e160b9f812e88d8c052678beae7526394f5c33d1",
+   "tag": "e160b9f812e8",
+   "folder": "Dataset654_word/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres",
+   "dataset_id": "654",
+   "modality": "CT",
+   "description": "Abdominal CT scans (radiotherapy patients, single Chinese center) with 16 organ labels from the WORD dataset (liver, spleen, kidneys, stomach, gallbladder, esophagus, pancreas, duodenum, colon, intestine, adrenal glands, rectum, bladder, femoral heads). WORD has 150 cases (100 train, 20 validation, 30 test); this folder holds the 120 official training and validation cases (the 30 test cases are excluded).",
+   "license": {
+    "weights": "CC-BY-NC-4.0",
+    "url": "https://huggingface.co/datasets/MIC-DKFZ/nnUNet_hub/blob/2d8159c4f8191422fc4cfedcbe2425bb31ca5c47/datasets/word/README.md",
+    "note": "training data: WORD terms (academic research only, no commercial use; repository states GPL-3.0) | Notice: the WORD dataset is designed for academic research and not for clinical, commercial or other use."
+   },
+   "references": [
+    "Luo X, Liao W, Xiao J, Chen J, Song T, Zhang X, Li K, Metaxas DN, Wang G, Zhang S (2022). WORD: A large scale dataset, benchmark and clinical applicable study for abdominal organ segmentation from CT image. Medical Image Analysis 82, 102642. https://doi.org/10.1016/j.media.2022.102642",
+    "Liao W, Luo X, He Y, Dong Y, Li C, Li K, Zhang S, Zhang S, Wang G, Xiao J (2023). Comprehensive Evaluation of a Deep Learning Model for Automatic Organs-at-Risk Segmentation on Heterogeneous Computed Tomography Images for Abdominal Radiation Therapy. International Journal of Radiation Oncology, Biology, Physics 117(4), 994-1006. https://doi.org/10.1016/j.ijrobp.2023.05.034"
+   ],
+   "variant": "nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres",
+   "variant_rule": "the best cross-validation Dice of the published variants (the hub's default_variant)",
+   "cv_dice": 0.8621053435861575,
+   "nnunet_version": "2.9.0",
+   "registered": null,
+   "files": {
+    "dataset.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/resolve/e160b9f812e88d8c052678beae7526394f5c33d1/Dataset654_word/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/dataset.json",
+     "size": 1879,
+     "sha256": "575ba82dda4f4524c0816265856cfc8e8301fef60209c6af0f43d0e94b656525"
+    },
+    "plans.json": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/resolve/e160b9f812e88d8c052678beae7526394f5c33d1/Dataset654_word/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/plans.json",
+     "size": 16311,
+     "sha256": "c37c65e27dcd488ae9ac077b40aa3f9419811eefb7cc07c1260da7d7fb775088"
+    },
+    "fold_all/checkpoint_final.safetensors": {
+     "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/resolve/e160b9f812e88d8c052678beae7526394f5c33d1/Dataset654_word/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/fold_all/checkpoint_final.safetensors",
+     "size": 205383005,
+     "sha256": "c1f270fb521ac5ed383ccbe1cdc956a1974be525a84d54723d2310e8f0c87773"
+    }
+   },
+   "weights_sha256": "9a68401dc09f89c740f0d1438d8891349b27618b58a850ae19b1c14fa9a5a8e5"
+  }
+ }
+}

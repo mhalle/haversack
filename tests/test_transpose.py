@@ -1,8 +1,8 @@
 """transpose_forward support, tested from nnU-Net's spec without an external
 oracle: plans express spacing/patch in the transposed frame; haversack keeps
 everything outside the network canonical and permutes only around the net.
-Oracle confirmation (e.g. moosez on the same case) is still pending - the
-gate stays opt-in until then."""
+The orders nnU-Net's planner writes have since been confirmed against its predictor and run
+by default; tests/test_transpose_gate.py holds which, and every order to the predictor."""
 import numpy as np
 import pytest
 import torch

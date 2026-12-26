@@ -59,7 +59,7 @@ import os
 import re
 import shutil
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from .engines import registry as _registry
 from .errors import InputError, ModelNotFound, UnsupportedModel
@@ -71,6 +71,7 @@ DENTALSEGMENTATOR_MANIFEST = Path(__file__).parent / "data" / "dentalsegmentator
 TOTALVIBE_MANIFEST = Path(__file__).parent / "data" / "totalvibe_weights.json"
 CADS_MANIFEST = Path(__file__).parent / "data" / "cads_weights.json"
 LNQ_MANIFEST = Path(__file__).parent / "data" / "lnq_weights.json"
+NNUNET_MANIFEST = Path(__file__).parent / "data" / "nnunet_weights.json"
 TS_V2_TASKS = Path(__file__).parent / "data" / "ts_tasks.json"
 TS_V3_TASKS = Path(__file__).parent / "data" / "ts_v3_tasks.json"
 
@@ -138,6 +139,14 @@ def fold_checkpoints_digest(folds: dict) -> str:
     folds' weight digests, by fold key. The install records it, and a catalog's generator writes
     the same as the entry's ``weights_sha256`` (tools/gen_lnq_manifest.py calls this)."""
     text = json.dumps({str(k): f["weights_sha256"] for k, f in folds.items()}, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def files_digest(files: dict) -> str:
+    """One digest for a model installed file by file (:class:`ZipManifestEcosystem`'s files
+    packaging): the sha256 of its files' sha256s, by path. The install records it, and the
+    catalog's generator writes the same as the entry's ``weights_sha256``."""
+    text = json.dumps({str(k): f["sha256"] for k, f in files.items()}, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -654,6 +663,146 @@ class ZipManifestEcosystem(ModelEcosystem):
 
     #: What each fold of the fold-checkpoint packaging must state.
     _FOLD_FIELDS = ("url", "size", "member", "weights_sha256")
+    #: What each file of the files packaging must state.
+    _FILE_FIELDS = ("url", "size", "sha256")
+
+    def _file_entries(self, task: str) -> dict:
+        """The files packaging's ``files``, checked - ``{relative path: file}`` - or ModelNotFound
+        naming what is wrong (2026-12-22; the nnU-Net hub first). Asked when the task is used, as
+        :meth:`_fold_entries` is. A model folder needs its two json files and a checkpoint for at
+        least one fold; every path stays inside the folder."""
+        entry = self._entries.get(task) or {}
+        what, fix = f"{self.name} task {task!r}", f" - regenerate it with {self.generator}"
+        files = entry.get("files")
+        if not isinstance(files, dict) or not files:
+            raise ModelNotFound(f"{what}: 'files' must be a non-empty object of path -> "
+                                f"file, got {type(files).__name__}{fix}")
+        for path, f in files.items():
+            parts = PurePosixPath(str(path)).parts
+            if (not parts or str(path).startswith("/") or "\\" in str(path)
+                    # PurePosixPath drops "" and "." parts; ".." and hidden names both start
+                    # with a dot, so one test refuses both (a separate ".." test could not fail)
+                    or any(p.startswith(".") for p in parts)):
+                raise ModelNotFound(f"{what}: file path {path!r} is not a plain relative path{fix}")
+            missing = [n for n in self._FILE_FIELDS if not (isinstance(f, dict) and f.get(n))]
+            if missing:
+                raise ModelNotFound(f"{what}: file {path} states no {', '.join(missing)}{fix}")
+        for name in ("dataset.json", "plans.json"):
+            if name not in files:
+                raise ModelNotFound(f"{what}: 'files' has no {name}{fix}")
+        if not self._file_folds(files):
+            raise ModelNotFound(f"{what}: 'files' holds no fold_<n>/checkpoint_final "
+                                f"(.pth or .safetensors){fix}")
+        parts = Path(str(entry.get("folder") or "")).parts
+        if len(parts) != 2 or parts[1].count("__") != 2:
+            raise ModelNotFound(f"{what}: 'folder' must be <Dataset folder>/<trainer>__<plans>__"
+                                f"<configuration>, got {entry.get('folder')!r}{fix}")
+        clash = sorted(t for t, e in self._entries.items() if t != task and isinstance(e, dict)
+                       and str(e.get("folder")) == str(entry.get("folder")))
+        if clash:
+            raise ModelNotFound(f"{what}: installs to the same folder as {clash}{fix}")
+        return {str(k): f for k, f in files.items()}
+
+    @staticmethod
+    def _file_folds(files: dict) -> tuple:
+        """The folds a files entry installs a checkpoint for: fold numbers in order, or
+        ``("all",)`` for nnU-Net's ``fold_all`` alone - the ensemble a run then uses."""
+        keys = set()
+        for path in files:
+            head, _, rest = str(path).partition("/")
+            if head.startswith("fold_") and rest in ("checkpoint_final.pth",
+                                                     "checkpoint_final.safetensors"):
+                keys.add(head.removeprefix("fold_"))
+        if keys == {"all"}:
+            return ("all",)
+        if keys and all(k.isdigit() for k in keys):
+            return tuple(sorted(int(k) for k in keys))
+        return ()
+
+    def _installed_files(self, task: str, root) -> dict | None:
+        """``{path: size}`` of what the install in this task's folder installed, from its own
+        version record - or ``None`` where the record states none (no record, or one written
+        before installs recorded their files).
+
+        An install is judged by what IT installed, never by the current manifest's sizes
+        (2026-12-22): when the hub moves a model to a new commit and the manifest is
+        regenerated, the folder keeps its older commit's files, which are another size, and
+        judging them by the new manifest called a complete install incomplete - so the next
+        install refused it as "not a complete install" instead of running it under its own
+        tag, as every other catalog does until the folder is removed."""
+        from .weights_fetch import SIDECAR
+        try:
+            rec = json.loads((self._folder(task, root) / SIDECAR).read_text(encoding="utf-8"))
+            files = rec.get("files")
+            if isinstance(files, dict) and files:
+                return {str(k): int(v) for k, v in files.items()}
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+        return None
+
+    def _files_problem(self, task: str, root) -> str | None:
+        """Why the files packaging's model folder is not a whole install, or ``None`` when it
+        is: every file its version record lists (the manifest's, for a folder whose record
+        lists none) present at its size, and a dataset.json that parses. The install publishes
+        all of it with one rename; sizes are checked, digests are not (they were, at install).
+        Which commit it is, is the record's tag - judged where a pin asks, not here."""
+        folder = self._folder(task, root)
+        if not folder.is_dir():
+            return "not installed"
+        sizes = self._installed_files(task, root)
+        if sizes is None:
+            sizes = {p: int(f["size"]) for p, f in self._file_entries(task).items()}
+        for path, size in sizes.items():
+            try:
+                have = (folder / path).stat().st_size
+            except OSError:
+                return f"{path} is missing"
+            if have != size:
+                return f"{path} is {have} bytes, not the {size} installed"
+        try:
+            json.loads((folder / "dataset.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return "dataset.json does not parse"
+        return None
+
+    def _resolved_files(self, task: str, root):
+        try:
+            return None if self._files_problem(task, root) else self._folder(task, root)
+        except Exception:                       # noqa: BLE001 - a predicate, as in the base
+            return None
+
+    def _install_files(self, task: str, entry: dict, root, progress=None) -> None:
+        """The files packaging's install: every file downloaded into staging and checked against
+        its size and sha256, one rename, then the version sidecar, which lists the files it
+        installed so the install is judged by them whatever the manifest later says."""
+        from .weights_fetch import _write_sidecar
+        files = self._file_entries(task)
+        folder = self._folder(task, root)
+        if folder.exists():
+            try:
+                why = self._files_problem(task, root)
+            except Exception as e:              # noqa: BLE001 - only the message needs it
+                why = str(e)
+            raise ModelNotFound(f"{self.name} task {task!r}: {folder} exists but is not a "
+                                f"complete install ({why}) - remove it to install")
+        made_parent = not folder.parent.exists()
+        folder.parent.mkdir(parents=True, exist_ok=True)
+        _sweep_install_debris(folder.parent)
+        staging = _staging_dir(folder.parent)
+        try:
+            for path, f in files.items():
+                _fetch_file(f["url"], staging / path, size=int(f["size"]), sha256=f["sha256"],
+                            progress=progress,
+                            hint=f"regenerate the manifest with {self.generator}")
+            os.replace(staging, folder)
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+            if made_parent and folder.parent.is_dir() and not any(folder.parent.iterdir()):
+                folder.parent.rmdir()
+        _write_sidecar(folder, task, str(entry.get("tag", "unknown")),
+                       {"url": entry.get("url"), "name": entry.get("release")},
+                       entry.get("weights_sha256") or files_digest(files),
+                       extra={"files": {p: int(f["size"]) for p, f in files.items()}})
 
     def _fold_entries(self, task: str) -> dict:
         """The entry's ``folds``, checked - ``{fold key: fold}`` - or ModelNotFound naming what is
@@ -687,7 +836,10 @@ class ZipManifestEcosystem(ModelEcosystem):
 
     def _folds(self, task: str) -> tuple:
         """The ensemble an entry names: its fold numbers in order, or ``("all",)`` for nnU-Net's
-        ``fold_all``; ``()`` for an entry of the other packaging. A malformed entry raises."""
+        ``fold_all``; ``()`` for an entry of the whole-zip packaging. A malformed entry raises.
+        A files entry's folds are the checkpoints it installs (:meth:`_file_folds`)."""
+        if "files" in (self._entries.get(task) or {}):
+            return self._file_folds(self._file_entries(task))
         if "folds" not in (self._entries.get(task) or {}):
             return ()
         keys = list(self._fold_entries(task))
@@ -722,7 +874,7 @@ class ZipManifestEcosystem(ModelEcosystem):
         bucket = Path(root).expanduser() / self.bucket
         made_parent = not folder.parent.exists()
         folder.parent.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(dir=folder.parent, prefix=".install-"))
+        staging = _staging_dir(folder.parent)
         try:
             _download_and_extract_zip(entry["url"], staging, progress=progress,
                                       sha256=entry.get("sha256"), work_dir=bucket,
@@ -881,6 +1033,8 @@ class ZipManifestEcosystem(ModelEcosystem):
         what the staging directories are, and it answers the question ``spec()``
         actually needs answered.
         """
+        if "files" in (self._entries.get(task) or {}):
+            return self._resolved_files(task, root)
         if "folds" in (self._entries.get(task) or {}):
             return self._resolved_fold_checkpoints(task, root)
         folder = self._folder(task, root)
@@ -998,6 +1152,9 @@ class ZipManifestEcosystem(ModelEcosystem):
                     f"{entry.get('tag')!r} only")
         if self.materialized(task, root):
             return
+        if "files" in entry:
+            self._install_files(task, entry, root, progress=progress)
+            return
         if "folds" in entry:
             self._install_fold_checkpoints(task, entry, root, progress=progress)
             return
@@ -1055,8 +1212,13 @@ class ZipManifestEcosystem(ModelEcosystem):
         # alone had this, so MOOSE's two misstated checkpoints flipped).
         modality = (self._entries.get(task) or {}).get("modality")
         spec = dataclasses.replace(spec, modality=str(modality)) if modality else spec
-        # the ensemble the fold-checkpoint packaging names, which a run then uses (TaskSpec.folds)
-        return dataclasses.replace(spec, folds=self._folds(task)) if self._folds(task) else spec
+        # the ensemble the fold-checkpoint packaging names, which a run then uses (TaskSpec.folds);
+        # for the files packaging, the checkpoints the folder holds: an install at an older
+        # commit runs the ensemble IT installed, not the one a regenerated manifest offers
+        folds = self._folds(task)
+        if "files" in (self._entries.get(task) or {}):
+            folds = self._file_folds(self._installed_files(task, root) or {}) or folds
+        return dataclasses.replace(spec, folds=folds) if folds else spec
 
     def info(self, task: str, root) -> dict:
         out = super().info(task, root)
@@ -1066,7 +1228,7 @@ class ZipManifestEcosystem(ModelEcosystem):
         # some carry an attribution condition (DentalSegmentator's are CC BY 4.0);
         # a note in a docstring does not discharge that for whoever consumes the
         # output, so whatever the manifest recorded is published here.
-        for key in ("license", "release", "description", "modality", "dataset_id"):
+        for key in ("license", "release", "description", "modality", "dataset_id", "references"):
             if entry.get(key):
                 out[key] = entry[key]
         try:
@@ -1095,6 +1257,12 @@ class ZipManifestEcosystem(ModelEcosystem):
             # manifest's own facts can have moved
             out = _reused_listing(previous, modality=entry.get("modality") or self.modality
                                   or previous.get("modality"))
+        elif "files" in entry:
+            # the files packaging names its dataset.json by URL: one small document, read whole
+            url = self._file_entries(task)["dataset.json"]["url"]
+            ds, _ = reader.json(url)
+            out = _dataset_listing(ds, modality=entry.get("modality") or self.modality, where=where)
+            out["source"] = {"url": url}
         else:
             # the fold-checkpoint packaging's meta.zip is flat: dataset.json at its top level
             zf = reader.zip(entry["url"])
@@ -1387,7 +1555,7 @@ class MRSegmentatorEcosystem(ModelEcosystem):
         # A flat zip: extract into a staging sibling, then ONE rename makes the
         # configuration folder appear whole - never a dataset.json without folds.
         folder.parent.mkdir(parents=True, exist_ok=True)
-        staging = Path(tempfile.mkdtemp(dir=folder.parent, prefix=".install-"))
+        staging = _staging_dir(folder.parent)
         try:
             _download_and_extract_zip(entry["url"], staging, progress=progress,
                                       sha256=entry.get("sha256"),
@@ -1467,12 +1635,10 @@ class DentalSegmentatorEcosystem(ZipManifestEcosystem):
     one stock nnU-Net v2 model for dento-maxillo-facial CT and CBCT - upper skull,
     mandible, upper teeth, lower teeth and the mandibular canal.
 
-    **Its plans permute the axes** (``transpose_forward=(1, 0, 2)``), which
-    haversack refuses by default, so running it needs ``allow_transpose=True``
-    (the command line and the server each expose it as ``--allow-transpose``). The transposed path has
-    since been checked against nnU-Net's own predictor on this model - 99.86 % of
-    voxels, Dice 0.999 on the two large structures - but the gate is a
-    project-wide policy and is left as it is.
+    **Its plans permute the axes** (``transpose_forward=(1, 0, 2)``). It was the first
+    check of that order against nnU-Net's own predictor - 99.86 % of voxels, Dice 0.999 on
+    the two large structures - and one of the two that let the order run without
+    ``allow_transpose`` since 2026-12-22 (``network.CHECKED_ORDERS``).
 
     The reference client (the DentalSegmentator Slicer extension) also removes
     connected components under 60 mm³ from every structure except the mandibular
@@ -1556,9 +1722,10 @@ class TotalVibeEcosystem(ZipManifestEcosystem):
     (``unverified``): their download is checked against nothing, because GitHub
     states nothing to check it against.
 
-    ``vibe_sagittal`` and ``pancreas`` permute the axes in their plans, so they
-    need ``allow_transpose=True`` like :class:`DentalSegmentatorEcosystem`; the
-    other five run by default.
+    ``vibe_sagittal`` (2, 0, 1) and ``pancreas`` (1, 0, 2) permute the axes in their
+    plans - orders nnU-Net's planner writes and haversack has checked on other models
+    (``network.CHECKED_ORDERS``), so they run without ``allow_transpose`` (since
+    2026-12-22; neither has been compared with upstream itself).
 
     ``feet_bones`` carries a ``labels_mapping`` that upstream applies after
     inference, renumbering 19 of its structures into the 99-117 range. haversack
@@ -1755,6 +1922,33 @@ class LNQEcosystem(ZipManifestEcosystem):
     generator = "tools/gen_lnq_manifest.py"
 
 
+class NNUNetHubEcosystem(ZipManifestEcosystem):
+    """The nnU-Net model hub (MIC-DKFZ; huggingface.co/datasets/MIC-DKFZ/nnUNet_hub), released
+    with nnU-Net 2.9 in December 2026: pretrained nnU-Net models of public datasets and
+    challenges, one Hugging Face repo per dataset (``nnunet:msd-spleen``, ``nnunet:kits2021``,
+    ``nnunet:word`` ...), task names being the hub's own short names.
+
+    Data only. Each repo is a plain nnU-Net results folder holding several variants of one
+    configuration (nnUNetPlans, ResEnc M, ResEnc L), and the manifest names ONE - the hub's
+    default, chosen by the publisher or by cross-validation Dice - with its files at the repo's
+    pinned revision, which :class:`ZipManifestEcosystem`'s files packaging installs one by one
+    against their sizes and sha256. Only that variant's folder is installed, so the resolver
+    never meets the hub's several models of one configuration. Like the hub, a run uses
+    ``fold_all`` without test-time mirroring.
+
+    First draft (2026-12-22): CT models with one input channel, softmax labels and nnU-Net's
+    default resampling. The generator lists every other model with the reason it was left out.
+    Licenses are per model - about half non-commercial - and each task's record carries the
+    weights' license and the training data's terms as the hub's dataset card states them.
+    """
+
+    name = "nnunet"
+    description = "nnU-Net model hub (MIC-DKFZ): pretrained models of public datasets"
+    bucket = "nnunet"
+    MANIFEST = NNUNET_MANIFEST
+    generator = "tools/gen_nnunet_manifest.py"
+
+
 class CustomEcosystem(ModelEcosystem):
     """The operator's own model folders: always materialized, nothing to install.
     The folder is read through from_model_folder, so the checkpoint's
@@ -1859,6 +2053,59 @@ def _sweep_install_debris(scratch: Path) -> None:
                 child.unlink(missing_ok=True)
         except OSError:
             pass
+
+
+def _staging_dir(parent: Path, prefix: str = ".install-") -> Path:
+    """A fresh staging directory that an install publishes AS the model folder, by one rename.
+
+    Not ``tempfile.mkdtemp``: that makes its directory 0700 whatever the umask, and the rename
+    keeps the mode, so every folder installed that way was readable by its owner alone - a
+    server run as another user could not load it (found 2026-12-22 installing the nnU-Net hub;
+    LNQ's and the flat-zip installs had done the same since they were written). ``os.mkdir``
+    gives the umask's mode, as any other directory under the weights root has."""
+    import secrets
+    while True:
+        path = parent / f"{prefix}{secrets.token_hex(8)}"
+        try:
+            path.mkdir()
+            return path
+        except FileExistsError:
+            continue
+
+
+def _fetch_file(url: str, dest: Path, *, size: int, sha256: str, progress=None,
+                hint: str = "") -> None:
+    """Download one pinned file to ``dest``, refusing anything but ``size`` bytes with
+    ``sha256``: the stream is cut off past the pinned size, so a host that serves more cannot
+    fill the disk, and a short or altered file is deleted before it is believed."""
+    from . import fetchlib
+    from .progress import InstallProgress
+    say = InstallProgress.of(progress)
+    name = url.rsplit("/", 1)[-1]
+    what = f"downloading {name}"
+    say(what)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    h, n = hashlib.sha256(), 0
+    try:
+        with fetchlib.open(url, timeout=1800) as r, open(dest, "wb") as out:
+            say.download(0, size, what)
+            while chunk := r.read(1 << 20):
+                n += len(chunk)
+                if n > size:
+                    raise InputError(f"{name}: more than the manifest's {size} bytes - {hint}")
+                h.update(chunk)
+                out.write(chunk)
+                say.download(n, size, what)
+    except BaseException as e:
+        dest.unlink(missing_ok=True)
+        from .errors import Cancelled
+        if isinstance(e, (Cancelled, KeyboardInterrupt, SystemExit, InputError)):
+            raise
+        raise InputError(f"weights download failed: {e}") from e
+    if n != size or h.hexdigest() != sha256:
+        dest.unlink(missing_ok=True)
+        raise InputError(f"{name}: {n} bytes with sha256 {h.hexdigest()}, not the manifest's "
+                         f"{size} bytes with {sha256} - {hint}")
 
 
 def _download_and_extract_zip(url: str, dest_parent: Path, *, progress=None,
@@ -2549,7 +2796,8 @@ _ENGINE_ECOSYSTEMS = {"fastsurfer": FastSurferEcosystem,
 #: The nnU-Net catalogs, always served. One tuple for the served set and the structures
 #: index alike, so a catalog added here is mined and checked with no second edit.
 _NNUNET_CATALOGS = (TSEcosystem, TSv3Ecosystem, MooseEcosystem, MRSegmentatorEcosystem,
-                    DentalSegmentatorEcosystem, TotalVibeEcosystem, CADSEcosystem, LNQEcosystem)
+                    DentalSegmentatorEcosystem, TotalVibeEcosystem, CADSEcosystem, LNQEcosystem,
+                    NNUNetHubEcosystem)
 
 
 def default_ecosystems() -> list:

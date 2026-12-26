@@ -17,6 +17,10 @@ Exceptions have to be named where they are and have to stay true:
 - A line that must quote someone else's spelling (a third-party attribute, a paper's title) says
   so on that line: ``spelling: allow <word>``. It allows that word on that line only, and a pragma
   whose word is no longer on its line fails the test - an exception may not outlive its reason.
+- The segments index quotes every model's own label names, which haversack never renames (the
+  same rule as a maker's task names) and a JSON line cannot carry a pragma: a line of
+  ``data/segments.json`` that is ONLY an ``"id"`` field is passed over (2026-12-22, msd-hepaticvessel's
+  ``Tumour``). Its notes, and every other file's ids, are still scanned.
 - This file lists the British forms it looks for, so it is the one file not scanned; the detector
   tests below are what hold it to its job.
 """
@@ -32,6 +36,8 @@ SELF = pathlib.Path(__file__).resolve().relative_to(ROOT).as_posix()
 TEXT = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".html", ".txt", ".cfg", ".ini", ".sh",
         ".js", ".mjs", ".cjs", ".ts", ".tsx"}
 NOT_SCANNED = {SELF: "lists the British forms it detects"}
+#: Lines that quote a model's own label name, by file: an id field alone on its line.
+QUOTED_NAMES = {"src/haversack/data/segments.json": re.compile(r'^\s*"id": "[^"]*",?\s*$')}
 
 # -- the British forms, generated from stems -----------------------------------------------------
 _OUR = ("colour behaviour favour honour neighbour labour humour flavour harbour rumour vapour odour "
@@ -142,7 +148,10 @@ def scan(names) -> tuple[list[str], list[str]]:
             text = (ROOT / n).read_text(encoding="utf-8")
         except (UnicodeDecodeError, FileNotFoundError):
             continue
+        quoted = QUOTED_NAMES.get(n)
         for i, line in enumerate(text.splitlines(), 1):
+            if quoted and quoted.match(line):
+                continue
             m = _PRAGMA.search(line)
             allowed = {w.lower() for w in re.split(r"[ ,]+", m.group(1)) if w} if m else set()
             body = line[:m.start()] + line[m.end():] if m else line      # the pragma names its word: not evidence

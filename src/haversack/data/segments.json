@@ -5006,6 +5006,2458 @@
         "by": "haversack 0.11.0"
       }
     },
+    "nnunet:adrenal-acc-ki67": {
+      "task": "nnunet:adrenal-acc-ki67",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "04b83e3af6b5",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/tree/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_adrenal-acc-ki67/resolve/04b83e3af6b5a7e3803e0d40ec0fa0be5d7307ca/Dataset138_Adrenal-ACC-Ki67-Seg/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "lesion",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:aeropath": {
+      "task": "nnunet:aeropath",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "c17104b531ca",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/tree/c17104b531ca2d07b6c4a9f1035518137e676f49",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aeropath/resolve/c17104b531ca2d07b6c4a9f1035518137e676f49/Dataset026_AeroPath/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "lungs",
+          "value": 1
+        },
+        {
+          "id": "ariways",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:aiib2023": {
+      "task": "nnunet:aiib2023",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "d6f39ebe4e6c",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/tree/d6f39ebe4e6c49a783512c770c2f7217e46f4d98",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aiib2023/resolve/d6f39ebe4e6c49a783512c770c2f7217e46f4d98/Dataset168_AIIB23/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "airway",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:aortaseg2024": {
+      "task": "nnunet:aortaseg2024",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "da6e5bf581f5",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/tree/da6e5bf581f58bad6542421597c50d7000facb38",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_aortaseg2024/resolve/da6e5bf581f58bad6542421597c50d7000facb38/Dataset021_CTAAorta/nnUNetTrainerNoMirroring__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Zone_0",
+          "value": 1
+        },
+        {
+          "id": "Innominate",
+          "value": 2
+        },
+        {
+          "id": "Zone_1",
+          "value": 3
+        },
+        {
+          "id": "Left_Common_Carotid",
+          "value": 4
+        },
+        {
+          "id": "Zone_2",
+          "value": 5
+        },
+        {
+          "id": "Left_Subclavian_Artery",
+          "value": 6
+        },
+        {
+          "id": "Zone_3",
+          "value": 7
+        },
+        {
+          "id": "Zone_4",
+          "value": 8
+        },
+        {
+          "id": "Zone_5",
+          "value": 9
+        },
+        {
+          "id": "Zone_6",
+          "value": 10
+        },
+        {
+          "id": "Celiac_Artery",
+          "value": 11
+        },
+        {
+          "id": "Zone_7",
+          "value": 12
+        },
+        {
+          "id": "SMA",
+          "value": 13
+        },
+        {
+          "id": "Zone_8",
+          "value": 14
+        },
+        {
+          "id": "Right_Renal_Artery",
+          "value": 15
+        },
+        {
+          "id": "Left_Renal_Artery",
+          "value": 16
+        },
+        {
+          "id": "Zone_9",
+          "value": 17
+        },
+        {
+          "id": "Zone_10_R_(Right_Common_Iliac_Artery)",
+          "value": 18
+        },
+        {
+          "id": "Zone_10_L_(Left_Common_Iliac_Artery)",
+          "value": 19
+        },
+        {
+          "id": "Right_Internal_Iliac_Artery_Dice_Score",
+          "value": 20
+        },
+        {
+          "id": "Left_Internal_Iliac_Artery_Dice_Score",
+          "value": 21
+        },
+        {
+          "id": "Zone_11_R_(Right_External_Iliac_Artery)",
+          "value": 22
+        },
+        {
+          "id": "Zone_11_L_(Left_External_Iliac_Artery)",
+          "value": 23
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:atm2022": {
+      "task": "nnunet:atm2022",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "01db5062f1c7",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/tree/01db5062f1c7401195c41ef4da04a868a25c2a2e",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_atm2022/resolve/01db5062f1c7401195c41ef4da04a868a25c2a2e/Dataset095_ATM2022/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "airway tree",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:btcv": {
+      "task": "nnunet:btcv",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "5b4219bb5ff0",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/tree/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_btcv/resolve/5b4219bb5ff037b3b1eb4533f417f7a45e1ca99a/Dataset017_AbdominalOrganSegmentation/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "spleen",
+          "value": 1
+        },
+        {
+          "id": "right kidney",
+          "value": 2
+        },
+        {
+          "id": "left kidney",
+          "value": 3
+        },
+        {
+          "id": "gallbladder",
+          "value": 4
+        },
+        {
+          "id": "esophagus",
+          "value": 5
+        },
+        {
+          "id": "liver",
+          "value": 6
+        },
+        {
+          "id": "stomach",
+          "value": 7
+        },
+        {
+          "id": "aorta",
+          "value": 8
+        },
+        {
+          "id": "inferior vena cava",
+          "value": 9
+        },
+        {
+          "id": "portal and splenic vein",
+          "value": 10
+        },
+        {
+          "id": "pancreas",
+          "value": 11
+        },
+        {
+          "id": "right adrenal gland",
+          "value": 12
+        },
+        {
+          "id": "left adrenal gland",
+          "value": 13
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:covid-19-20": {
+      "task": "nnunet:covid-19-20",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "ba04c2cfcb80",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/tree/ba04c2cfcb80dc6151424516f04a81bf7d6620c2",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_covid-19-20/resolve/ba04c2cfcb80dc6151424516f04a81bf7d6620c2/Dataset054_Covid-19-20_v2/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "covid",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:ctspine1k": {
+      "task": "nnunet:ctspine1k",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "8ddd0c4737eb",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/tree/8ddd0c4737ebca3252eb376a6d98d304deaee9dc",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ctspine1k/resolve/8ddd0c4737ebca3252eb376a6d98d304deaee9dc/Dataset210_CTSpine1k/nnUNetTrainer_SV__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "C1",
+          "value": 1
+        },
+        {
+          "id": "C2",
+          "value": 2
+        },
+        {
+          "id": "C3",
+          "value": 3
+        },
+        {
+          "id": "C4",
+          "value": 4
+        },
+        {
+          "id": "C5",
+          "value": 5
+        },
+        {
+          "id": "C6",
+          "value": 6
+        },
+        {
+          "id": "C7",
+          "value": 7
+        },
+        {
+          "id": "T1",
+          "value": 8
+        },
+        {
+          "id": "T2",
+          "value": 9
+        },
+        {
+          "id": "T3",
+          "value": 10
+        },
+        {
+          "id": "T4",
+          "value": 11
+        },
+        {
+          "id": "T5",
+          "value": 12
+        },
+        {
+          "id": "T6",
+          "value": 13
+        },
+        {
+          "id": "T7",
+          "value": 14
+        },
+        {
+          "id": "T8",
+          "value": 15
+        },
+        {
+          "id": "T9",
+          "value": 16
+        },
+        {
+          "id": "T10",
+          "value": 17
+        },
+        {
+          "id": "T11",
+          "value": 18
+        },
+        {
+          "id": "T12",
+          "value": 19
+        },
+        {
+          "id": "L1",
+          "value": 20
+        },
+        {
+          "id": "L2",
+          "value": 21
+        },
+        {
+          "id": "L3",
+          "value": 22
+        },
+        {
+          "id": "L4",
+          "value": 23
+        },
+        {
+          "id": "L5",
+          "value": 24
+        },
+        {
+          "id": "L6",
+          "value": 25
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:curvas": {
+      "task": "nnunet:curvas",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "0582a63f6389",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/tree/0582a63f63892877ed48a0d381cbd724d42b150d",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_curvas/resolve/0582a63f63892877ed48a0d381cbd724d42b150d/Dataset100_CURVAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "pancreas",
+          "value": 1
+        },
+        {
+          "id": "kidney",
+          "value": 2
+        },
+        {
+          "id": "liver",
+          "value": 3
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:flare2022": {
+      "task": "nnunet:flare2022",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "7660aeaa2e7d",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/tree/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_flare2022/resolve/7660aeaa2e7dcdcc42f8d8b8e766d194449161a8/Dataset650_FLARE2022/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "liver",
+          "value": 1
+        },
+        {
+          "id": "right kidney",
+          "value": 2
+        },
+        {
+          "id": "spleen",
+          "value": 3
+        },
+        {
+          "id": "pancreas",
+          "value": 4
+        },
+        {
+          "id": "aorta",
+          "value": 5
+        },
+        {
+          "id": "inferior vena cava",
+          "value": 6
+        },
+        {
+          "id": "right adrenal gland",
+          "value": 7
+        },
+        {
+          "id": "left adrenal gland",
+          "value": 8
+        },
+        {
+          "id": "gallbladder",
+          "value": 9
+        },
+        {
+          "id": "esophagus",
+          "value": 10
+        },
+        {
+          "id": "stomach",
+          "value": 11
+        },
+        {
+          "id": "duodenum",
+          "value": 12
+        },
+        {
+          "id": "left kidney",
+          "value": 13
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:hanseg-ct": {
+      "task": "nnunet:hanseg-ct",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "175545f58ebb",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/tree/175545f58ebb904e3adff54f8bc18c660ca2f7e3",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_hanseg-ct/resolve/175545f58ebb904e3adff54f8bc18c660ca2f7e3/Dataset702_HanSeg_ct/nnUNetTrainer_onlyMirror01_SV__nnUNetPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "A_Carotid_L",
+          "value": 1
+        },
+        {
+          "id": "A_Carotid_R",
+          "value": 2
+        },
+        {
+          "id": "Arytenoid",
+          "value": 3
+        },
+        {
+          "id": "Bone_Mandible",
+          "value": 4
+        },
+        {
+          "id": "Brainstem",
+          "value": 5
+        },
+        {
+          "id": "BuccalMucosa",
+          "value": 6
+        },
+        {
+          "id": "Cavity_Oral",
+          "value": 7
+        },
+        {
+          "id": "Cochlea_L",
+          "value": 8
+        },
+        {
+          "id": "Cochlea_R",
+          "value": 9
+        },
+        {
+          "id": "Cricopharyngeus",
+          "value": 10
+        },
+        {
+          "id": "Esophagus_S",
+          "value": 11
+        },
+        {
+          "id": "Eye_AL",
+          "value": 12
+        },
+        {
+          "id": "Eye_AR",
+          "value": 13
+        },
+        {
+          "id": "Eye_PL",
+          "value": 14
+        },
+        {
+          "id": "Eye_PR",
+          "value": 15
+        },
+        {
+          "id": "Glnd_Lacrimal_L",
+          "value": 16
+        },
+        {
+          "id": "Glnd_Lacrimal_R",
+          "value": 17
+        },
+        {
+          "id": "Glnd_Submand_L",
+          "value": 18
+        },
+        {
+          "id": "Glnd_Submand_R",
+          "value": 19
+        },
+        {
+          "id": "Glnd_Thyroid",
+          "value": 20
+        },
+        {
+          "id": "Glottis",
+          "value": 21
+        },
+        {
+          "id": "Larynx_SG",
+          "value": 22
+        },
+        {
+          "id": "Lips",
+          "value": 23
+        },
+        {
+          "id": "OpticChiasm",
+          "value": 24
+        },
+        {
+          "id": "OpticNrv_L",
+          "value": 25
+        },
+        {
+          "id": "OpticNrv_R",
+          "value": 26
+        },
+        {
+          "id": "Parotid_L",
+          "value": 27
+        },
+        {
+          "id": "Parotid_R",
+          "value": 28
+        },
+        {
+          "id": "Pituitary",
+          "value": 29
+        },
+        {
+          "id": "SpinalCord",
+          "value": 30
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:imagecas": {
+      "task": "nnunet:imagecas",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "de476001c2d4",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/tree/de476001c2d4709bf2067826fd75986420788fe6",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_imagecas/resolve/de476001c2d4709bf2067826fd75986420788fe6/Dataset175_ImageCAS/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "coronary artery",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:kipa2022": {
+      "task": "nnunet:kipa2022",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "e96713acbe19",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/tree/e96713acbe19bc315e7ac682c96a10dcfec1b4b6",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kipa2022/resolve/e96713acbe19bc315e7ac682c96a10dcfec1b4b6/Dataset104_kipa22/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "renal vein",
+          "value": 1
+        },
+        {
+          "id": "kidney",
+          "value": 2
+        },
+        {
+          "id": "renal artery",
+          "value": 3
+        },
+        {
+          "id": "tumor",
+          "value": 4
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:kits2019": {
+      "task": "nnunet:kits2019",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "ed32588556da",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/tree/ed32588556da7e6f96e340ded65352f25c266b71",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2019/resolve/ed32588556da7e6f96e340ded65352f25c266b71/Dataset064_KiTS_labelsFixed/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Kidney",
+          "value": 1
+        },
+        {
+          "id": "Tumor",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:kits2021": {
+      "task": "nnunet:kits2021",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "f47875527029",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/tree/f47875527029c2ae1616a89847ccff590204ff41",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_kits2021/resolve/f47875527029c2ae1616a89847ccff590204ff41/Dataset135_KiTS2021/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "kidney",
+          "value": 1
+        },
+        {
+          "id": "tumor",
+          "value": 2
+        },
+        {
+          "id": "cyst",
+          "value": 3
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:lidc-idri": {
+      "task": "nnunet:lidc-idri",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "5049c0a96718",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/tree/5049c0a96718c3dd897a51a3df9bb03b74721ac7",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_lidc-idri/resolve/5049c0a96718c3dd897a51a3df9bb03b74721ac7/Dataset237_LIDC/nnUNetTrainerDiceCELoss_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "nodule",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:mouse-tumor-ct": {
+      "task": "nnunet:mouse-tumor-ct",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "2b801043342c",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/tree/2b801043342c8e265a8b48bdb881977afb1ae793",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_mouse-tumor-ct/resolve/2b801043342c8e265a8b48bdb881977afb1ae793/Dataset081_MouseTumorCT/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "tumor",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-colon": {
+      "task": "nnunet:msd-colon",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "99587ff9d151",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/tree/99587ff9d151b943062b6fa783aa494b0f1fdbbd",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-colon/resolve/99587ff9d151b943062b6fa783aa494b0f1fdbbd/Dataset010_Colon/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "colon cancer primaries",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-hepaticvessel": {
+      "task": "nnunet:msd-hepaticvessel",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "df887f3a3be3",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/tree/df887f3a3be3b7a3cc396cfc68556658573c2736",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-hepaticvessel/resolve/df887f3a3be3b7a3cc396cfc68556658573c2736/Dataset008_HepaticVessel/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Vessel",
+          "value": 1
+        },
+        {
+          "id": "Tumour",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-liver": {
+      "task": "nnunet:msd-liver",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "8a9c34f69c1f",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/tree/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-liver/resolve/8a9c34f69c1f4181e55166eaeef1901ec9c6d73a/Dataset003_Liver/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "liver",
+          "value": 1
+        },
+        {
+          "id": "cancer",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-lung": {
+      "task": "nnunet:msd-lung",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "583a9ce1f8ca",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/tree/583a9ce1f8ca59023671a367c09a83595a075b83",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-lung/resolve/583a9ce1f8ca59023671a367c09a83595a075b83/Dataset006_Lung/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "cancer",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-pancreas": {
+      "task": "nnunet:msd-pancreas",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "903b62121f8a",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/tree/903b62121f8a17a886826d0e00b4c4163d0d4575",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-pancreas/resolve/903b62121f8a17a886826d0e00b4c4163d0d4575/Dataset007_Pancreas/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "pancreas",
+          "value": 1
+        },
+        {
+          "id": "cancer",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:msd-spleen": {
+      "task": "nnunet:msd-spleen",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "56074c79848f",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/tree/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_msd-spleen/resolve/56074c79848f6ae4b3b4fbacea7acb2f7bf5b23e/Dataset009_Spleen/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "spleen",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:nih-pancreas-ct": {
+      "task": "nnunet:nih-pancreas-ct",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "246acb8c543f",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/tree/246acb8c543f46504d7c0acf677e8ab59e84766e",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nih-pancreas-ct/resolve/246acb8c543f46504d7c0acf677e8ab59e84766e/Dataset062_NIHPancreas/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "pancreas",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:nsclc-radiomics": {
+      "task": "nnunet:nsclc-radiomics",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "aa4d4bfa982b",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/tree/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_nsclc-radiomics/resolve/aa4d4bfa982ba5e5a4b63ddc05143093f84c86c0/Dataset874_NSCLC_Radiomics/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "non-small cell lung cancer",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:panorama": {
+      "task": "nnunet:panorama",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "d348a65ed375",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/tree/d348a65ed375e28cde517514bcfc117fcc41f485",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_panorama/resolve/d348a65ed375e28cde517514bcfc117fcc41f485/Dataset147_PANORAMA/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "PDAC lesion",
+          "value": 1
+        },
+        {
+          "id": "Veins",
+          "value": 2
+        },
+        {
+          "id": "Arteries",
+          "value": 3
+        },
+        {
+          "id": "Pancreas parenchyma",
+          "value": 4
+        },
+        {
+          "id": "Pancreatic duct",
+          "value": 5
+        },
+        {
+          "id": "Common bile duct",
+          "value": 6
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:parse2022": {
+      "task": "nnunet:parse2022",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "1b30394595ec",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/tree/1b30394595ec0d37d52631840e2839c4867c4c47",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_parse2022/resolve/1b30394595ec0d37d52631840e2839c4867c4c47/Dataset110_Parse22/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "pulmonary artery",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:pddca": {
+      "task": "nnunet:pddca",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "5ae9d7916a15",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/tree/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_pddca/resolve/5ae9d7916a1557bfdec2c67cbbd306a44b28ecfe/Dataset111_PDDCA/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "BrainStem",
+          "value": 1
+        },
+        {
+          "id": "Chiasm",
+          "value": 2
+        },
+        {
+          "id": "Mandible",
+          "value": 3
+        },
+        {
+          "id": "OpticNerve_L",
+          "value": 4
+        },
+        {
+          "id": "OpticNerve_R",
+          "value": 5
+        },
+        {
+          "id": "Parotid_L",
+          "value": 6
+        },
+        {
+          "id": "Parotid_R",
+          "value": 7
+        },
+        {
+          "id": "Submandibular_L",
+          "value": 8
+        },
+        {
+          "id": "Submandibular_R",
+          "value": 9
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:ribfrac": {
+      "task": "nnunet:ribfrac",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "326bc0f7edd7",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/tree/326bc0f7edd730b705014c50e1165ae05c5e54ef",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_ribfrac/resolve/326bc0f7edd730b705014c50e1165ae05c5e54ef/Dataset015_RibFrac/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "rib fracture",
+          "value": 1
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:segrap2023": {
+      "task": "nnunet:segrap2023",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "92476bcd37d0",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/tree/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segrap2023/resolve/92476bcd37d0d11ed690e6ff8ef5dde32bb670b5/Dataset651_SegRap2023task1_onlyCT/nnUNetTrainer_onlyMirror01_SV_noSmooth__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Brain",
+          "value": 1
+        },
+        {
+          "id": "BrainStem",
+          "value": 2
+        },
+        {
+          "id": "Chiasm",
+          "value": 3
+        },
+        {
+          "id": "TemporalLobe_L",
+          "value": 4
+        },
+        {
+          "id": "TemporalLobe_R",
+          "value": 5
+        },
+        {
+          "id": "TemporalLobe_Hippocampus_OverLap_L",
+          "value": 6
+        },
+        {
+          "id": "TemporalLobe_Hippocampus_OverLap_R",
+          "value": 7
+        },
+        {
+          "id": "Hippocampus_L",
+          "value": 8
+        },
+        {
+          "id": "Hippocampus_R",
+          "value": 9
+        },
+        {
+          "id": "Eye_L",
+          "value": 10
+        },
+        {
+          "id": "Eye_R",
+          "value": 11
+        },
+        {
+          "id": "Lens_L",
+          "value": 12
+        },
+        {
+          "id": "Lens_R",
+          "value": 13
+        },
+        {
+          "id": "OpticNerve_L",
+          "value": 14
+        },
+        {
+          "id": "OpticNerve_R",
+          "value": 15
+        },
+        {
+          "id": "MiddleEar_L",
+          "value": 16
+        },
+        {
+          "id": "MiddleEar_R",
+          "value": 17
+        },
+        {
+          "id": "IAC_L",
+          "value": 18
+        },
+        {
+          "id": "IAC_R",
+          "value": 19
+        },
+        {
+          "id": "MiddleEar_TympanicCavity_OverLap_L",
+          "value": 20
+        },
+        {
+          "id": "MiddleEar_TympanicCavity_OverLap_R",
+          "value": 21
+        },
+        {
+          "id": "TympanicCavity_L",
+          "value": 22
+        },
+        {
+          "id": "TympanicCavity_R",
+          "value": 23
+        },
+        {
+          "id": "MiddleEar_VestibulSemi_OverLap_L",
+          "value": 24
+        },
+        {
+          "id": "MiddleEar_VestibulSemi_OverLap_R",
+          "value": 25
+        },
+        {
+          "id": "VestibulSemi_L",
+          "value": 26
+        },
+        {
+          "id": "VestibulSemi_R",
+          "value": 27
+        },
+        {
+          "id": "Cochlea_L",
+          "value": 28
+        },
+        {
+          "id": "Cochlea_R",
+          "value": 29
+        },
+        {
+          "id": "MiddleEar_ETbone_OverLap_L",
+          "value": 30
+        },
+        {
+          "id": "MiddleEar_ETbone_OverLap_R",
+          "value": 31
+        },
+        {
+          "id": "ETbone_L",
+          "value": 32
+        },
+        {
+          "id": "ETbone_R",
+          "value": 33
+        },
+        {
+          "id": "Pituitary",
+          "value": 34
+        },
+        {
+          "id": "OralCavity",
+          "value": 35
+        },
+        {
+          "id": "Mandible_L",
+          "value": 36
+        },
+        {
+          "id": "Mandible_R",
+          "value": 37
+        },
+        {
+          "id": "Submandibular_L",
+          "value": 38
+        },
+        {
+          "id": "Submandibular_R",
+          "value": 39
+        },
+        {
+          "id": "Parotid_L",
+          "value": 40
+        },
+        {
+          "id": "Parotid_R",
+          "value": 41
+        },
+        {
+          "id": "Mastoid_L",
+          "value": 42
+        },
+        {
+          "id": "Mastoid_R",
+          "value": 43
+        },
+        {
+          "id": "TMjoint_L",
+          "value": 44
+        },
+        {
+          "id": "TMjoint_R",
+          "value": 45
+        },
+        {
+          "id": "SpinalCord",
+          "value": 46
+        },
+        {
+          "id": "Esophagus",
+          "value": 47
+        },
+        {
+          "id": "Larynx",
+          "value": 48
+        },
+        {
+          "id": "Larynx_Glottic",
+          "value": 49
+        },
+        {
+          "id": "Larynx_Supraglot",
+          "value": 50
+        },
+        {
+          "id": "Larynx_PharynxConst_OverLap",
+          "value": 51
+        },
+        {
+          "id": "PharynxConst",
+          "value": 52
+        },
+        {
+          "id": "Thyroid",
+          "value": 53
+        },
+        {
+          "id": "Trachea",
+          "value": 54
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:segthor": {
+      "task": "nnunet:segthor",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "62fe12ada284",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/tree/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_segthor/resolve/62fe12ada2848bf66b2d67bfa4c01d46f876fd7c/Dataset055_SegTHOR/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "esophagus",
+          "value": 1
+        },
+        {
+          "id": "heart",
+          "value": 2
+        },
+        {
+          "id": "trachea",
+          "value": 3
+        },
+        {
+          "id": "aorta",
+          "value": 4
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:toothfairy2": {
+      "task": "nnunet:toothfairy2",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "226b649cce81",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/tree/226b649cce81c3c1d3c85f17b0fae379e86f1f80",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy2/resolve/226b649cce81c3c1d3c85f17b0fae379e86f1f80/Dataset119_ToothFairy2_All/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Lower Jawbone",
+          "value": 1
+        },
+        {
+          "id": "Upper Jawbone",
+          "value": 2
+        },
+        {
+          "id": "Left Inferior Alveolar Canal",
+          "value": 3
+        },
+        {
+          "id": "Right Inferior Alveolar Canal",
+          "value": 4
+        },
+        {
+          "id": "Left Maxillary Sinus",
+          "value": 5
+        },
+        {
+          "id": "Right Maxillary Sinus",
+          "value": 6
+        },
+        {
+          "id": "Pharynx",
+          "value": 7
+        },
+        {
+          "id": "Bridge",
+          "value": 8
+        },
+        {
+          "id": "Crown",
+          "value": 9
+        },
+        {
+          "id": "Implant",
+          "value": 10
+        },
+        {
+          "id": "Upper Right Central Incisor",
+          "value": 11
+        },
+        {
+          "id": "Upper Right Lateral Incisor",
+          "value": 12
+        },
+        {
+          "id": "Upper Right Canine",
+          "value": 13
+        },
+        {
+          "id": "Upper Right First Premolar",
+          "value": 14
+        },
+        {
+          "id": "Upper Right Second Premolar",
+          "value": 15
+        },
+        {
+          "id": "Upper Right First Molar",
+          "value": 16
+        },
+        {
+          "id": "Upper Right Second Molar",
+          "value": 17
+        },
+        {
+          "id": "Upper Right Third Molar (Wisdom Tooth)",
+          "value": 18
+        },
+        {
+          "id": "Upper Left Central Incisor",
+          "value": 19
+        },
+        {
+          "id": "Upper Left Lateral Incisor",
+          "value": 20
+        },
+        {
+          "id": "Upper Left Canine",
+          "value": 21
+        },
+        {
+          "id": "Upper Left First Premolar",
+          "value": 22
+        },
+        {
+          "id": "Upper Left Second Premolar",
+          "value": 23
+        },
+        {
+          "id": "Upper Left First Molar",
+          "value": 24
+        },
+        {
+          "id": "Upper Left Second Molar",
+          "value": 25
+        },
+        {
+          "id": "Upper Left Third Molar (Wisdom Tooth)",
+          "value": 26
+        },
+        {
+          "id": "Lower Left Central Incisor",
+          "value": 27
+        },
+        {
+          "id": "Lower Left Lateral Incisor",
+          "value": 28
+        },
+        {
+          "id": "Lower Left Canine",
+          "value": 29
+        },
+        {
+          "id": "Lower Left First Premolar",
+          "value": 30
+        },
+        {
+          "id": "Lower Left Second Premolar",
+          "value": 31
+        },
+        {
+          "id": "Lower Left First Molar",
+          "value": 32
+        },
+        {
+          "id": "Lower Left Second Molar",
+          "value": 33
+        },
+        {
+          "id": "Lower Left Third Molar (Wisdom Tooth)",
+          "value": 34
+        },
+        {
+          "id": "Lower Right Central Incisor",
+          "value": 35
+        },
+        {
+          "id": "Lower Right Lateral Incisor",
+          "value": 36
+        },
+        {
+          "id": "Lower Right Canine",
+          "value": 37
+        },
+        {
+          "id": "Lower Right First Premolar",
+          "value": 38
+        },
+        {
+          "id": "Lower Right Second Premolar",
+          "value": 39
+        },
+        {
+          "id": "Lower Right First Molar",
+          "value": 40
+        },
+        {
+          "id": "Lower Right Second Molar",
+          "value": 41
+        },
+        {
+          "id": "Lower Right Third Molar (Wisdom Tooth)",
+          "value": 42
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:toothfairy3": {
+      "task": "nnunet:toothfairy3",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "ef35bd4739a4",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/tree/ef35bd4739a4e2e90130355b6f9b1a559016b7a3",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_toothfairy3/resolve/ef35bd4739a4e2e90130355b6f9b1a559016b7a3/Dataset192_ToothFairy3/nnUNetTrainer_onlyMirror01_DASegOrd0__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "Lower Jawbone",
+          "value": 1
+        },
+        {
+          "id": "Upper Jawbone",
+          "value": 2
+        },
+        {
+          "id": "Left Inferior Alveolar Canal",
+          "value": 3
+        },
+        {
+          "id": "Right Inferior Alveolar Canal",
+          "value": 4
+        },
+        {
+          "id": "Left Maxillary Sinus",
+          "value": 5
+        },
+        {
+          "id": "Right Maxillary Sinus",
+          "value": 6
+        },
+        {
+          "id": "Pharynx",
+          "value": 7
+        },
+        {
+          "id": "Bridge",
+          "value": 8
+        },
+        {
+          "id": "Crown",
+          "value": 9
+        },
+        {
+          "id": "Implant",
+          "value": 10
+        },
+        {
+          "id": "Upper Right Central Incisor",
+          "value": 11
+        },
+        {
+          "id": "Upper Right Lateral Incisor",
+          "value": 12
+        },
+        {
+          "id": "Upper Right Canine",
+          "value": 13
+        },
+        {
+          "id": "Upper Right First Premolar",
+          "value": 14
+        },
+        {
+          "id": "Upper Right Second Premolar",
+          "value": 15
+        },
+        {
+          "id": "Upper Right First Molar",
+          "value": 16
+        },
+        {
+          "id": "Upper Right Second Molar",
+          "value": 17
+        },
+        {
+          "id": "Upper Right Third Molar (Wisdom Tooth)",
+          "value": 18
+        },
+        {
+          "id": "Upper Left Central Incisor",
+          "value": 19
+        },
+        {
+          "id": "Upper Left Lateral Incisor",
+          "value": 20
+        },
+        {
+          "id": "Upper Left Canine",
+          "value": 21
+        },
+        {
+          "id": "Upper Left First Premolar",
+          "value": 22
+        },
+        {
+          "id": "Upper Left Second Premolar",
+          "value": 23
+        },
+        {
+          "id": "Upper Left First Molar",
+          "value": 24
+        },
+        {
+          "id": "Upper Left Second Molar",
+          "value": 25
+        },
+        {
+          "id": "Upper Left Third Molar (Wisdom Tooth)",
+          "value": 26
+        },
+        {
+          "id": "Lower Left Central Incisor",
+          "value": 27
+        },
+        {
+          "id": "Lower Left Lateral Incisor",
+          "value": 28
+        },
+        {
+          "id": "Lower Left Canine",
+          "value": 29
+        },
+        {
+          "id": "Lower Left First Premolar",
+          "value": 30
+        },
+        {
+          "id": "Lower Left Second Premolar",
+          "value": 31
+        },
+        {
+          "id": "Lower Left First Molar",
+          "value": 32
+        },
+        {
+          "id": "Lower Left Second Molar",
+          "value": 33
+        },
+        {
+          "id": "Lower Left Third Molar (Wisdom Tooth)",
+          "value": 34
+        },
+        {
+          "id": "Lower Right Central Incisor",
+          "value": 35
+        },
+        {
+          "id": "Lower Right Lateral Incisor",
+          "value": 36
+        },
+        {
+          "id": "Lower Right Canine",
+          "value": 37
+        },
+        {
+          "id": "Lower Right First Premolar",
+          "value": 38
+        },
+        {
+          "id": "Lower Right Second Premolar",
+          "value": 39
+        },
+        {
+          "id": "Lower Right First Molar",
+          "value": 40
+        },
+        {
+          "id": "Lower Right Second Molar",
+          "value": 41
+        },
+        {
+          "id": "Lower Right Third Molar (Wisdom Tooth)",
+          "value": 42
+        },
+        {
+          "id": "Left Mandibular Incisive Canal",
+          "value": 43
+        },
+        {
+          "id": "Right Mandibular Incisive Canal",
+          "value": 44
+        },
+        {
+          "id": "Lingual Canal",
+          "value": 45
+        },
+        {
+          "id": "Upper Right Central Incisor Pulp",
+          "value": 46
+        },
+        {
+          "id": "Upper Right Lateral Incisor Pulp",
+          "value": 47
+        },
+        {
+          "id": "Upper Right Canine Pulp",
+          "value": 48
+        },
+        {
+          "id": "Upper Right First Premolar Pulp",
+          "value": 49
+        },
+        {
+          "id": "Upper Right Second Premolar Pulp",
+          "value": 50
+        },
+        {
+          "id": "Upper Right First Molar Pulp",
+          "value": 51
+        },
+        {
+          "id": "Upper Right Second Molar Pulp",
+          "value": 52
+        },
+        {
+          "id": "Upper Right Third Molar (Wisdom Tooth) Pulp",
+          "value": 53
+        },
+        {
+          "id": "Upper Left Central Incisor Pulp",
+          "value": 54
+        },
+        {
+          "id": "Upper Left Lateral Incisor Pulp",
+          "value": 55
+        },
+        {
+          "id": "Upper Left Canine Pulp",
+          "value": 56
+        },
+        {
+          "id": "Upper Left First Premolar Pulp",
+          "value": 57
+        },
+        {
+          "id": "Upper Left Second Premolar Pulp",
+          "value": 58
+        },
+        {
+          "id": "Upper Left First Molar Pulp",
+          "value": 59
+        },
+        {
+          "id": "Upper Left Second Molar Pulp",
+          "value": 60
+        },
+        {
+          "id": "Upper Left Third Molar (Wisdom Tooth) Pulp",
+          "value": 61
+        },
+        {
+          "id": "Lower Left Central Incisor Pulp",
+          "value": 62
+        },
+        {
+          "id": "Lower Left Lateral Incisor Pulp",
+          "value": 63
+        },
+        {
+          "id": "Lower Left Canine Pulp",
+          "value": 64
+        },
+        {
+          "id": "Lower Left First Premolar Pulp",
+          "value": 65
+        },
+        {
+          "id": "Lower Left Second Premolar Pulp",
+          "value": 66
+        },
+        {
+          "id": "Lower Left First Molar Pulp",
+          "value": 67
+        },
+        {
+          "id": "Lower Left Second Molar Pulp",
+          "value": 68
+        },
+        {
+          "id": "Lower Left Third Molar (Wisdom Tooth) Pulp",
+          "value": 69
+        },
+        {
+          "id": "Lower Right Central Incisor Pulp",
+          "value": 70
+        },
+        {
+          "id": "Lower Right Lateral Incisor Pulp",
+          "value": 71
+        },
+        {
+          "id": "Lower Right Canine Pulp",
+          "value": 72
+        },
+        {
+          "id": "Lower Right First Premolar Pulp",
+          "value": 73
+        },
+        {
+          "id": "Lower Right Second Premolar Pulp",
+          "value": 74
+        },
+        {
+          "id": "Lower Right First Molar Pulp",
+          "value": 75
+        },
+        {
+          "id": "Lower Right Second Molar Pulp",
+          "value": 76
+        },
+        {
+          "id": "Lower Right Third Molar (Wisdom Tooth) Pulp",
+          "value": 77
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:trials2025-task3": {
+      "task": "nnunet:trials2025-task3",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "a4f5af61ed88",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/tree/a4f5af61ed889a1400e5dc7632a47433a06a2bbb",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_trials2025-task3/resolve/a4f5af61ed889a1400e5dc7632a47433a06a2bbb/Dataset372_TriALS_Task3_all_phases/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "lesion",
+          "value": 1
+        },
+        {
+          "id": "liver",
+          "value": 2
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:veela": {
+      "task": "nnunet:veela",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "552934d9fb8b",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/tree/552934d9fb8b694d1716f46d062b475f30f3f4a0",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_veela/resolve/552934d9fb8b694d1716f46d062b475f30f3f4a0/Dataset164_VEELA2025/nnUNetTrainer__nnUNetResEncUNetMPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "liver",
+          "value": 1
+        },
+        {
+          "id": "hepatic vessels",
+          "value": 2
+        },
+        {
+          "id": "portal vessels",
+          "value": 3
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:verse2019": {
+      "task": "nnunet:verse2019",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "11ef6c263c12",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/tree/11ef6c263c129458965151cceb18017aa1286577",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2019/resolve/11ef6c263c129458965151cceb18017aa1286577/Dataset078_VerSe2019/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "C1",
+          "value": 1
+        },
+        {
+          "id": "C2",
+          "value": 2
+        },
+        {
+          "id": "C3",
+          "value": 3
+        },
+        {
+          "id": "C4",
+          "value": 4
+        },
+        {
+          "id": "C5",
+          "value": 5
+        },
+        {
+          "id": "C6",
+          "value": 6
+        },
+        {
+          "id": "C7",
+          "value": 7
+        },
+        {
+          "id": "T1",
+          "value": 8
+        },
+        {
+          "id": "T2",
+          "value": 9
+        },
+        {
+          "id": "T3",
+          "value": 10
+        },
+        {
+          "id": "T4",
+          "value": 11
+        },
+        {
+          "id": "T5",
+          "value": 12
+        },
+        {
+          "id": "T6",
+          "value": 13
+        },
+        {
+          "id": "T7",
+          "value": 14
+        },
+        {
+          "id": "T8",
+          "value": 15
+        },
+        {
+          "id": "T9",
+          "value": 16
+        },
+        {
+          "id": "T10",
+          "value": 17
+        },
+        {
+          "id": "T11",
+          "value": 18
+        },
+        {
+          "id": "T12",
+          "value": 19
+        },
+        {
+          "id": "L1",
+          "value": 20
+        },
+        {
+          "id": "L2",
+          "value": 21
+        },
+        {
+          "id": "L3",
+          "value": 22
+        },
+        {
+          "id": "L4",
+          "value": 23
+        },
+        {
+          "id": "L5",
+          "value": 24
+        },
+        {
+          "id": "L6",
+          "value": 25
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:verse2020": {
+      "task": "nnunet:verse2020",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "3103cc739400",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/tree/3103cc739400250f1b047fe5ddb6e562855a4567",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_verse2020/resolve/3103cc739400250f1b047fe5ddb6e562855a4567/Dataset079_VerSe2020/nnUNetTrainer__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "C1",
+          "value": 1
+        },
+        {
+          "id": "C2",
+          "value": 2
+        },
+        {
+          "id": "C3",
+          "value": 3
+        },
+        {
+          "id": "C4",
+          "value": 4
+        },
+        {
+          "id": "C5",
+          "value": 5
+        },
+        {
+          "id": "C6",
+          "value": 6
+        },
+        {
+          "id": "C7",
+          "value": 7
+        },
+        {
+          "id": "T1",
+          "value": 8
+        },
+        {
+          "id": "T2",
+          "value": 9
+        },
+        {
+          "id": "T3",
+          "value": 10
+        },
+        {
+          "id": "T4",
+          "value": 11
+        },
+        {
+          "id": "T5",
+          "value": 12
+        },
+        {
+          "id": "T6",
+          "value": 13
+        },
+        {
+          "id": "T7",
+          "value": 14
+        },
+        {
+          "id": "T8",
+          "value": 15
+        },
+        {
+          "id": "T9",
+          "value": 16
+        },
+        {
+          "id": "T10",
+          "value": 17
+        },
+        {
+          "id": "T11",
+          "value": 18
+        },
+        {
+          "id": "T12",
+          "value": 19
+        },
+        {
+          "id": "L1",
+          "value": 20
+        },
+        {
+          "id": "L2",
+          "value": 21
+        },
+        {
+          "id": "L3",
+          "value": 22
+        },
+        {
+          "id": "L4",
+          "value": 23
+        },
+        {
+          "id": "L5",
+          "value": 24
+        },
+        {
+          "id": "L6",
+          "value": 25
+        },
+        {
+          "id": "sacrum",
+          "value": 26
+        },
+        {
+          "id": "coccyx",
+          "value": 27
+        },
+        {
+          "id": "T13",
+          "value": 28
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
+    "nnunet:word": {
+      "task": "nnunet:word",
+      "ecosystem": "nnunet",
+      "engine": "nnunetv2",
+      "kind": "segments",
+      "modality": "CT",
+      "version": {
+        "tag": "e160b9f812e8",
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/tree/e160b9f812e88d8c052678beae7526394f5c33d1",
+        "modality": "CT",
+        "listing": "1"
+      },
+      "source": {
+        "url": "https://huggingface.co/MIC-DKFZ/nnUNet_word/resolve/e160b9f812e88d8c052678beae7526394f5c33d1/Dataset654_word/nnUNetTrainer_onlyMirror01__nnUNetResEncUNetLPlans__3d_fullres/dataset.json"
+      },
+      "segments": [
+        {
+          "id": "liver",
+          "value": 1
+        },
+        {
+          "id": "spleen",
+          "value": 2
+        },
+        {
+          "id": "left_kidney",
+          "value": 3
+        },
+        {
+          "id": "right_kidney",
+          "value": 4
+        },
+        {
+          "id": "stomach",
+          "value": 5
+        },
+        {
+          "id": "gallbladder",
+          "value": 6
+        },
+        {
+          "id": "esophagus",
+          "value": 7
+        },
+        {
+          "id": "pancreas",
+          "value": 8
+        },
+        {
+          "id": "duodenum",
+          "value": 9
+        },
+        {
+          "id": "colon",
+          "value": 10
+        },
+        {
+          "id": "intestine",
+          "value": 11
+        },
+        {
+          "id": "adrenal",
+          "value": 12
+        },
+        {
+          "id": "rectum",
+          "value": 13
+        },
+        {
+          "id": "bladder",
+          "value": 14
+        },
+        {
+          "id": "Head_of_femur_L",
+          "value": 15
+        },
+        {
+          "id": "Head_of_femur_R",
+          "value": 16
+        }
+      ],
+      "mined": {
+        "at": "2026-12-22",
+        "by": "haversack 0.17.0"
+      }
+    },
     "synthstrip:mask": {
       "task": "synthstrip:mask",
       "ecosystem": "synthstrip",

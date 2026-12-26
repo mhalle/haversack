@@ -178,9 +178,9 @@ _RUNTIME_KNOBS = ("HAVERSACK_SHM_CACHE_GB", "HAVERSACK_JOBS_TTL_H", "HAVERSACK_R
                   # loops on AttributeError (hit live 2026-08-25).
                   "HAVERSACK_PUBLIC",
                   # Read by the Worker at construction (allow_transpose). Without
-                  # it forwarded the container's copy is unset, so the three tasks
-                  # whose plans permute the axes are listed, described, accepted,
-                  # and then refused inside the GPU worker - the exact
+                  # it forwarded the container's copy is unset, so a model whose
+                  # plans hold an unchecked axis order is listed, described,
+                  # accepted, and then refused inside the GPU worker - the exact
                   # unreachability the flag was added to end.
                   "HAVERSACK_ALLOW_TRANSPOSE",
                   # Which cloud the idc: source fetches from first; a deployment

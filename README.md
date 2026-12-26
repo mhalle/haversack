@@ -1,8 +1,8 @@
 # haversack
 
 `haversack` runs nnU-Net-family segmentation models on PyTorch - TotalSegmentator, MOOSE,
-MRSegmentator, DentalSegmentator, TotalVibeSegmentator, CADS, and any stock nnU-Net v2
-model folder - on an Apple Silicon GPU (MPS), a CUDA card, or the CPU. It is a library
+MRSegmentator, DentalSegmentator, TotalVibeSegmentator, CADS, the nnU-Net model hub's CT
+models, and any stock nnU-Net v2 model folder - on an Apple Silicon GPU (MPS), a CUDA card, or the CPU. It is a library
 with a command line and a small REST server on top.
 
 This page is what a new user needs to run it. The design record is in `docs/` and the
@@ -111,6 +111,17 @@ their 4-5-fold ensemble by default. Their authors describe them as unvalidated p
 research models, not for clinical or diagnostic use, and this release as a development release,
 not yet announced; it is offered here with their agreement, for testing.
 
+The `nnunet` catalog is the nnU-Net model hub (MIC-DKFZ, on Hugging Face): pretrained models
+of public datasets and challenges, named as the hub names them (`nnunet:msd-spleen`,
+`nnunet:kits2021`, `nnunet:word`, 38 in all). Each task is the variant the hub runs by default,
+pinned to its repository's commit; its `dataset.json`, `plans.json` and `fold_all` checkpoint
+are downloaded one by one and checked against the sizes and sha256 the manifest records, and it
+runs `fold_all` without test-time mirroring, as the hub does. For now it holds the hub's CT
+models with one input channel, softmax labels and nnU-Net's default resampling; the manifest
+lists every other hub model with the reason it was left out. Licenses differ by model - about
+half are non-commercial, and some datasets' terms restrict use further - and `haversack cite
+nnunet:TASK` gives the weights' license, the training data's terms and the papers to cite.
+
 To provision ahead of time:
 
 ```bash
@@ -203,7 +214,7 @@ Useful options:
 | `--device mps|cuda|cpu` | default `auto` |
 | `--dtype fp16|bf16|fp32` | default `fp16` (the network runs fp16 on MPS) |
 | `--envelope 20` | restrict inference to the body plus this margin in mm: up to half the patches on a CT with air around the body, but not the same labels (cropping re-tiles the sliding window; on a chest CT `total_fast` moved 0.45 % of voxels). Default `0`, the whole volume, as upstream runs it; `envelope_mm=0` means the same in Python and on the server |
-| `--allow-transpose` | run a model whose plans permute the axes; refused by default |
+| `--allow-transpose` | run a model whose plans reorder the axes in a way nnU-Net's planner never does (hand-edited plans); refused by default. The two orders the planner writes run without it |
 | `--accumulate device|host|stream` | force where the sliding window's class scores are held: all on the GPU, all in host memory, or (`stream`) only for the slices still being computed, with labels restored as slices finish. `auto` decides from free memory: the GPU if everything fits, else `stream`, else the host |
 
 `haversack --version` prints the release. Shell completion is click's: one line in the shell's

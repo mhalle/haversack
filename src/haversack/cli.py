@@ -386,11 +386,10 @@ def _command_line() -> click.Group:
                          help=('where model weights live (default: TOTALSEG_WEIGHTS_PATH, '
                                'nnUNet_results, or ~/.totalsegmentator/nnunet/results)')),
             click.Option(['--allow-transpose'], is_flag=True,
-                         help=('run a model whose plans permute the axes (transpose_forward). '
-                               'Refused by default because the transposed path had not been '
-                               'checked against an outside implementation; '
-                               'dentalsegmentator:base, totalvibe:vibe_sagittal and '
-                               'totalvibe:pancreas need it')),
+                         help=('run a model whose plans reorder the axes in a way '
+                               "nnU-Net's planner never does (hand-edited plans); the two "
+                               'orders the planner writes, which every shipped task uses, '
+                               'run without it')),
             click.Option(['--folds'],
                          help=('nnU-Net folds to ensemble: "all" (every fold on disk) or a '
                                'comma list such as 0,1,2. Default: the ensemble the task\'s '
@@ -783,11 +782,10 @@ def _command_line() -> click.Group:
                                'HAVERSACK_SERVER_TOKEN when omitted, which keeps it out of '
                                'the process list; generated when neither is given')),
             click.Option(['--allow-transpose'], is_flag=True,
-                         help=('serve tasks whose plans permute the axes '
-                               '(dentalsegmentator:base, totalvibe:vibe_sagittal, '
-                               'totalvibe:pancreas). Deployment policy, so it cannot come from '
-                               'a request; without it those tasks are listed and described but '
-                               'refuse to run')),
+                         help=('serve models whose plans reorder the axes in a way '
+                               "nnU-Net's planner never does (hand-edited plans). Deployment "
+                               'policy, so it cannot come from a request; without it such a '
+                               'model is listed and described but refuses to run')),
             click.Option(['--no-token'], is_flag=True,
                          help=('run WITHOUT a token: anything that can reach the port can '
                                'compute, a proxy or tunnel in front included. No guards of any '

@@ -135,10 +135,20 @@ def test_no_shipped_tasks_header_moved_when_the_manifests_record_was_handed_over
             eco, mod = name.partition(":")[0], info.get("modality") or "CT"
             grammar = attribution.provenance_block(name, {"ecosystem": eco, "modality": mod})
             handed = attribution.provenance_block(name, {**info, "modality": mod})
+            if eco in PER_MODEL_LICENSE:
+                # licensed model by model: the task's own record must be what the header carries
+                assert handed["license"]["weights"] == info["license"]["weights"], name
+                continue
             if grammar != handed:
                 moved[name] = (grammar["license"], handed["license"])
     assert stated >= 17, f"only {stated} tasks state a license: this walk is looking at less"
     assert moved == {}, moved
+
+
+#: Catalogs whose ecosystem record says "per model" and whose every task states its own license
+#: (the nnU-Net hub, 2026-12-22: CC BY to CC BY-NC-ND by dataset). For them a task's block
+#: differs from the catalog's on purpose, and the walk above checks the task's license reaches it.
+PER_MODEL_LICENSE = {"nnunet"}
 
 
 def test_a_repeated_license_keeps_the_fuller_record_and_a_different_one_wins():
