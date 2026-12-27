@@ -21,6 +21,13 @@ Exceptions have to be named where they are and have to stay true:
   same rule as a maker's task names) and a JSON line cannot carry a pragma: a line of
   ``data/segments.json`` that is ONLY an ``"id"`` field is passed over (2026-12-22, msd-hepaticvessel's
   ``Tumour``). Its notes, and every other file's ids, are still scanned.
+- The nnU-Net hub manifest quotes the hub word for word (2026-12-26): each task's
+  ``description``, its license ``note`` (the dataset card's terms and obligations) and its
+  ``references`` (paper titles, "Centre Henri Becquerel", a VerSe title's "labelling"). A line of
+  ``data/nnunet_weights.json`` that is one of those fields, or a bare string in a list, is passed
+  over. The words haversack adds there ("training data:", the catalog's own note) are written by
+  ``tools/gen_nnunet_manifest.py``, which is scanned; CI found this, not a local run, because the
+  test reads only TRACKED files and the manifest was untracked until it was committed.
 - This file lists the British forms it looks for, so it is the one file not scanned; the detector
   tests below are what hold it to its job.
 """
@@ -36,8 +43,13 @@ SELF = pathlib.Path(__file__).resolve().relative_to(ROOT).as_posix()
 TEXT = {".py", ".md", ".toml", ".yml", ".yaml", ".json", ".html", ".txt", ".cfg", ".ini", ".sh",
         ".js", ".mjs", ".cjs", ".ts", ".tsx"}
 NOT_SCANNED = {SELF: "lists the British forms it detects"}
-#: Lines that quote a model's own label name, by file: an id field alone on its line.
-QUOTED_NAMES = {"src/haversack/data/segments.json": re.compile(r'^\s*"id": "[^"]*",?\s*$')}
+#: Lines that quote someone else's words, by file: a model's own label name (an id field alone on
+#: its line), and the nnU-Net hub's own text (a description, a license note, a list's strings).
+QUOTED_NAMES = {
+    "src/haversack/data/segments.json": re.compile(r'^\s*"id": "[^"]*",?\s*$'),
+    "src/haversack/data/nnunet_weights.json": re.compile(
+        r'^\s*(?:"(?:description|note)": )?"(?:[^"\\]|\\.)*",?\s*$'),
+}
 
 # -- the British forms, generated from stems -----------------------------------------------------
 _OUR = ("colour behaviour favour honour neighbour labour humour flavour harbour rumour vapour odour "
