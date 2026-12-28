@@ -57,6 +57,17 @@
         }
       }
     },
+    "157": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset157_lung_carcinoma_nnF_841subj.zip",
+          "name": "Dataset157_lung_carcinoma_nnF_841subj.zip",
+          "size": 409984728,
+          "sha256": "1ac7afb7c0a7cf841df46591d7de083538b8d3548f52e3021894c8179df252f0"
+        }
+      }
+    },
     "258": {
       "default": "v2.0.0-weights",
       "versions": {
@@ -195,6 +206,28 @@
         }
       }
     },
+    "306": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset306_body_1830subj.zip",
+          "name": "Dataset306_body_1830subj.zip",
+          "size": 116733799,
+          "sha256": "a88fbd511e29ef909addc53ebee4669e7c9307bbc48c5acba822c6653cdeda41"
+        }
+      }
+    },
+    "307": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset307_body_6mm_1830subj.zip",
+          "name": "Dataset307_body_6mm_1830subj.zip",
+          "size": 21442706,
+          "sha256": "6a9ebe501500611e3e5b9e8cefaf53f7d1b470bb3f7903af514b7c02d341f3a4"
+        }
+      }
+    },
     "315": {
       "default": "v2.0.0-weights",
       "versions": {
@@ -330,6 +363,28 @@
         }
       }
     },
+    "622": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset622_mri_body_1751subj.zip",
+          "name": "Dataset622_mri_body_1751subj.zip",
+          "size": 229975101,
+          "sha256": "b80d57e4d37f496a8dd62d847beb353bcf9053896e240c87526f193fb441f940"
+        }
+      }
+    },
+    "623": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset623_mri_body_6mm_1751subj.zip",
+          "name": "Dataset623_mri_body_6mm_1751subj.zip",
+          "size": 21324676,
+          "sha256": "02002ef1ce94ec1088e848c83bcbec29375833fb6e552560621e06b395eb3107"
+        }
+      }
+    },
     "730": {
       "default": "v2.2.0-weights",
       "versions": {
@@ -456,6 +511,17 @@
         }
       }
     },
+    "825": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset825_TotalSegmentator_total_1830subj.zip",
+          "name": "Dataset825_TotalSegmentator_total_1830subj.zip",
+          "size": 1168428557,
+          "sha256": "f21f751f61417b5060ad19fbf8cfed401bbc40b9cd7b8c3bc1665aaf4983a5ff"
+        }
+      }
+    },
     "831": {
       "default": "v3.0.0-weights",
       "versions": {
@@ -533,6 +599,17 @@
         }
       }
     },
+    "839": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset839_TotalSegmentator_single_model.zip",
+          "name": "Dataset839_TotalSegmentator_single_model.zip",
+          "size": 109550144,
+          "sha256": "d712635a79b03368f455cfd58e2eb09e66663fb36d34b03cd038fdc076d88752"
+        }
+      }
+    },
     "850": {
       "default": "v2.5.0-weights",
       "versions": {
@@ -570,6 +647,17 @@
           "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset853_TotalSegMRI_total_6mm_1088subj.zip",
           "name": "Dataset853_TotalSegMRI_total_6mm_1088subj.zip",
           "size": 44657261
+        }
+      }
+    },
+    "865": {
+      "default": "v3.0.0-weights",
+      "versions": {
+        "v3.0.0-weights": {
+          "url": "https://github.com/wasserth/TotalSegmentator/releases/download/v3.0.0-weights/Dataset865_TotalSegMRI_total_1751subj.zip",
+          "name": "Dataset865_TotalSegMRI_total_1751subj.zip",
+          "size": 1162955385,
+          "sha256": "9d00b56719235fcc6824c93e26721b5e68b406c5a2929e0c37aac93815b1f6cd"
         }
       }
     },
