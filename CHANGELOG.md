@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-29
+
+**The nnU-Net model hub as a catalog**: 38 CT models nnU-Net's authors published with nnU-Net 2.9
+are `nnunet:` tasks, installed file by file from their pinned commits. Models whose plans reorder
+the image axes in the orders nnU-Net's planner writes run without `--allow-transpose`, and a
+model too large for the device restores its labels while the network runs instead of holding the
+whole field. No result key moves: every task 0.17.0 has keys as it did, and its labels are
+byte-identical, so cached results stay valid.
+
 - **The nnU-Net model hub's CT models, as the `nnunet` catalog.** nnU-Net's authors published
   pretrained models of public datasets and challenges with nnU-Net 2.9; 38 of them are tasks
   now, named as the hub names them (`nnunet:msd-spleen`, `nnunet:kits2021`, `nnunet:word` ...):
