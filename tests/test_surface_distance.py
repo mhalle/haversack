@@ -85,9 +85,9 @@ def _by_brute_force(ranks, support, clip, h, T, lv):
     h = np.asarray(h, np.float32)
     win = ranks[0]
     cells = sd._mixed_cells(win)
-    keys, start, tris = sd._surface(ranks, support, np.array(np.nonzero(cells)), h, clip, _lut(lv, clip))
+    keys, start, tris, outer = sd._surface(ranks, support, np.array(np.nonzero(cells)), h, clip, _lut(lv, clip))
     n_class = int(win.max()) + 1
-    out = np.full(win.shape, T, np.float64)
+    out, sure = np.full(win.shape, T, np.float64), np.zeros(win.shape, int)
     for z, y, x in np.ndindex(win.shape):
         mine = np.nonzero(keys % n_class == win[z, y, x])[0]
         if not mine.size:
@@ -96,8 +96,12 @@ def _by_brute_force(ranks, support, clip, h, T, lv):
         t = np.concatenate([tris[start[i]:start[i + 1]] + (c * h).astype(np.float32)
                             for i, c in zip(mine, cell)])
         p = (np.array((z, y, x)) * h).astype(np.float32)
-        out[z, y, x] = min(T, np.sqrt(sd._point_triangle2(p, t).min()))
-    return out
+        d = np.sqrt(sd._point_triangle2(p, t))
+        out[z, y, x] = min(T, d.min())
+        # what is across, where every triangle that is about as near says the same
+        named = np.unique(np.concatenate([outer[start[i]:start[i + 1]] for i in mine])[d < d.min() + 0.01])
+        sure[z, y, x] = named[0] if len(named) == 1 else 0
+    return out, sure
 
 
 @pytest.mark.parametrize("h", [(1.0, 1.0, 1.0), (2.0, 1.0, 0.7)])
@@ -105,8 +109,12 @@ def test_the_search_finds_the_nearest_triangle(h):
     ranks, support, clip, lv = _field(_blobs((9, 11, 12), K=4))
     assert len(np.unique(ranks[0])) >= 3
     T = 2.0 * min(h)
-    got = _mm(sd.exact_distance_field(ranks, support, clip, h, T, levels=lv), T)
-    np.testing.assert_allclose(got, _by_brute_force(ranks, support, clip, h, T, lv), atol=T / 255)
+    q, across = sd.distance_layers(ranks, support, clip, h, T, levels=lv)
+    want, sure = _by_brute_force(ranks, support, clip, h, T, lv)
+    np.testing.assert_allclose(_mm(q, T), want, atol=T / 255)
+    ok = (q > 0) & (sure > 0)
+    assert ok.sum() > 0.5 * (q > 0).sum() and len(np.unique(sure[ok])) >= 3
+    np.testing.assert_array_equal(across[ok], sure[ok])
 
 
 def test_point_to_triangle_against_dense_samples():
@@ -125,12 +133,12 @@ def test_point_to_triangle_against_dense_samples():
 
 def test_slabs_and_threads_do_not_change_a_byte(monkeypatch):
     ranks, support, clip, lv = _field(_blobs())
-    want = sd.exact_distance_field(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv)
+    want = sd.distance_layers(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv)
     for slab, workers in ((1, 3), (5, 1), (64, 8)):
         monkeypatch.setattr(sd, "SLAB", slab)
         monkeypatch.setattr(sd, "WORKERS", workers)
         np.testing.assert_array_equal(
-            sd.exact_distance_field(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv), want)
+            sd.distance_layers(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv), want)
 
 
 def test_mirrored_input_gives_the_mirrored_field():
@@ -151,3 +159,17 @@ def test_one_structure_and_one_slice():
     q = sd.exact_distance_field(r, s, clip, (1, 1, 1), 2.0, levels=lv)
     assert q.shape == (1, 9, 12)
     np.testing.assert_allclose(_mm(q, 2.0), np.minimum(np.abs(signed), 2.0), atol=0.012)
+
+
+def test_the_neighbor_is_the_nearest_structure_not_the_runner_up():
+    """Three slabs, 1 | 2 | 3 along x. Everywhere 3 is far behind and 1 the runner-up to 2, yet
+    the voxels of 2 beside 3 have 3 across their nearest surface."""
+    x = np.broadcast_to(np.arange(16.0), (6, 7, 16))
+    l1, l2, l3 = 3 * (5.4 - x), np.zeros(x.shape), 40 * (x - 9.6)
+    ranks, support, clip, lv = _field(np.stack([l1, l2, l3]), depth=2)
+    q, across = sd.distance_layers(ranks, support, clip, (1, 1, 1), 2.0, levels=lv)
+    assert across.dtype == ranks.dtype
+    np.testing.assert_array_equal(across > 0, q > 0)
+    assert not ((across == ranks[0]) & (q > 0)).any()
+    row = across[3, 3]
+    assert list(row[4:12]) == [2, 2, 1, 1, 3, 3, 2, 2]

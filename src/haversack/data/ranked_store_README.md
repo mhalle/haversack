@@ -97,6 +97,10 @@ Like `support`, it counts **up** from the far end: `distance_max` is at the surf
 or beyond `distance_truncation`. No sign is stored — the field is unsigned magnitude, and
 `ranks[0]` already says which side of the surface a voxel is on.
 
+`distance_method` in the part block says how it was measured. `surface`: to the surface itself.
+`axis`, or no such key: seeded with distances along the grid axes, which reads too far beside a
+slanted surface, by 0.13 voxel on average at 45 degrees and 0.18 on the full diagonal.
+
 **Scope: this is the distance to the nearest surface of the whole labelmap.** It renders the
 whole scene, or any single structure, directly. For a **selection** of structures it is a
 preview, not the answer: its zero set includes surfaces internal to the selection and surfaces
@@ -111,7 +115,9 @@ exactly on the selection's boundary. Measured cost: about a second on a lungs-si
 The sub-voxel crossing positions come from this array itself: at a flip edge,
 `t = d_a / (d_a + d_b)` with the decoded distances on either side. For a locally planar
 surface that is exact — the perpendicular-versus-along-edge cosine cancels in the ratio — so
-the reseed needs only `ranks[0]` and `distance`. Measured against deficit-derived crossings
+the reseed needs only `ranks[0]` and `distance`. Where the surface curves within a voxel it is
+not: a `surface` layer puts the crossing 0.013 to 0.027 voxel off at the median on 3 mm scans, an
+`axis` one 0.003 to 0.011. With an `axis` layer, measured against deficit-derived crossings
 on a real five-lobe selection: median 4 µm per edge, 1.4 % of the band moved more than a
 tenth of a voxel, and about 1 % of rendered pixels differ, confined to thin seams where a
 flip voxel's nearest surface is a different one (a fissure behind it). Seeding from the
@@ -153,6 +159,29 @@ Three cautions if you compute your own:
 The truncation is set by reconstruction, not by storage: a central difference for a normal
 reaches 1.5 voxels and a trilinear corner reaches √3, so at `T` = 1 voxel neither can be
 evaluated from the stored field. Two voxels is the floor.
+
+### `neighbor` — what is across the nearest surface (optional)
+
+`(Z, Y, X)` in `ranks`' dtype, as class + 1: the structure on the other side of the surface that
+`distance` measures to. It is 0 exactly where `distance` is, never the voxel's own structure, and
+1 where that side is background. Present beside a `surface` distance; a store without it lost
+nothing else.
+
+With `ranks[0]` it signs the distance for two structures at once, and for any **selection** `S`:
+
+```python
+inside, across = isin(ranks[0] - 1, S), isin(neighbor - 1, S)       # where distance > 0
+signed_mm = where(inside & ~across, d_mm, where(~inside & across, -d_mm, UNKNOWN))
+```
+
+**`UNKNOWN` is common outside, and it is not "far".** The nearest surface is then one the
+selection does not own, or one inside it, and all that is known is that the selection's boundary
+is at least `d_mm` away. On three 3 mm scans the lookup answered 95 to 100 % of the band inside
+most selections (69 % for two touching vertebra groups), but only 45 to 99 % outside. So it is
+exact where it answers and quick for a first picture; the re-seed above is still the whole answer.
+
+Do not put `ranks[1]` in its place: the runner-up in logits was a different structure at 17 to
+24 % of the band.
 
 ### `junction` — where two structures divide a shared surface (optional)
 

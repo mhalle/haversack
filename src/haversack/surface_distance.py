@@ -20,6 +20,12 @@ to 0.027 voxel off at the median, against 0.003 to 0.011. Logits are the better 
 A VOXEL MEASURES TO ITS OWN STRUCTURE'S BOUNDARY. Leaving a structure is the only way to reach
 any other surface, so that boundary is the nearest one, and the rest need not be looked at.
 
+WHAT LIES ACROSS IT comes with the distance (`distance_layers`): the winner on the far side of
+that nearest point. The two together are the first level of a multiple-object distance field
+(MGDM, Bogovic et al. 2013): signed distance for the structure a voxel is in and for the one it is
+nearest to, so a surface has both of its sides. The runner-up in logits is not a substitute: on
+three real scans it was another structure at 17 to 24 % of the band.
+
 EXACT within the truncation: cells are visited in order of their distance from the voxel and a
 voxel stops once no unvisited cell can hold anything nearer. Work follows the surface area, and
 slabs of slices bound the memory.
@@ -64,44 +70,53 @@ _CASES = _cases()
 def exact_distance_field(ranks, support, clip, spacing, truncation, levels=None):
     """``(Z, Y, X)`` uint8, the distance to the nearest surface in `distance_field`'s encoding:
     255 on the surface, 0 at or beyond ``truncation``, ``(1 - q / 255) * truncation`` between."""
+    return distance_layers(ranks, support, clip, spacing, truncation, levels)[0]
+
+
+def distance_layers(ranks, support, clip, spacing, truncation, levels=None):
+    """``(distance, neighbor)``: `exact_distance_field`'s array, and beside it ``(Z, Y, X)`` in
+    ``ranks``' dtype, the structure on the other side of the nearest surface as class + 1. It is 0
+    exactly where the distance byte is."""
     from .ranked_build import DISTANCE_MAX, _lut
 
     ranks, support = np.asarray(ranks), np.asarray(support)
     h = np.asarray([float(v) for v in spacing], np.float32)
     lut = _lut(levels, clip)
     shape = ranks.shape[1:]
-    out = np.zeros(shape, np.uint8)
+    out, across = np.zeros(shape, np.uint8), np.zeros(shape, ranks.dtype)
     if 1 in shape:
         # one sample thick: the field goes on unchanged across it, so a second copy says the same
         twice = [1 + (n == 1) for n in shape]
-        got = exact_distance_field(np.tile(ranks, [1] + twice), np.tile(support, [1] + twice), clip,
+        got = distance_layers(np.tile(ranks, [1] + twice), np.tile(support, [1] + twice), clip,
                                    spacing, truncation, levels)
-        return got[tuple(slice(0, n) for n in shape)]
+        return tuple(a[tuple(slice(0, n) for n in shape)] for a in got)
     reach = np.ceil(truncation / h).astype(int)
 
     def one(z0):
         z1 = min(z0 + SLAB, shape[0])
         lo, hi = max(z0 - reach[0], 0), min(z1 + reach[0], shape[0])
-        d = _slab(ranks[:, lo:hi], support[:, lo:hi], z0 - lo, z1 - lo, h, float(truncation),
-                  reach, clip, lut)
+        d, other = _slab(ranks[:, lo:hi], support[:, lo:hi], z0 - lo, z1 - lo, h, float(truncation),
+                         reach, clip, lut)
         q = np.rint((1.0 - d / truncation) * DISTANCE_MAX)
         out[z0:z1] = np.where(d < truncation, np.clip(q, 0, DISTANCE_MAX), 0)
+        across[z0:z1] = np.where(out[z0:z1] > 0, other, 0)
 
     # threads, because numpy lets go of the interpreter in every loop that costs anything here.
     # No slab writes what another reads, so the bytes do not depend on how many there are
     with ThreadPoolExecutor(min(WORKERS, os.cpu_count() or 1)) as pool:
         list(pool.map(one, range(0, shape[0], SLAB)))
-    return out
+    return out, across
 
 
 def _slab(ranks, support, z0, z1, h, T, reach, clip, lut):
-    """Distances in mm for slices ``z0:z1`` of this piece, ``T`` where nothing is nearer."""
+    """Distances in mm for slices ``z0:z1`` of this piece, ``T`` where nothing is nearer, and the
+    winner across the nearest surface, 0 there."""
     win = ranks[0]
     out = np.full((z1 - z0,) + win.shape[1:], np.float32(T))
     cells = _mixed_cells(win)
     if not cells.any():
-        return out
-    keys, start, tris = _surface(ranks, support, np.array(np.nonzero(cells)), h, clip, lut)
+        return out, np.zeros(out.shape, win.dtype)
+    keys, start, tris, outer = _surface(ranks, support, np.array(np.nonzero(cells)), h, clip, lut)
     corners = tris.reshape(-1, 3)
     low = np.minimum.reduceat(corners, start[:-1] * 3)
     high = np.maximum.reduceat(corners, start[:-1] * 3)
@@ -117,7 +132,7 @@ def _slab(ranks, support, z0, z1, h, T, reach, clip, lut):
     band = _reachable(cells, win.shape, reach)
     p = np.array(np.nonzero(band[z0:z1]))
     p[0] += z0
-    best = np.full(p.shape[1], np.float32(T))
+    best, across = np.full(p.shape[1], np.float32(T)), np.zeros(p.shape[1], win.dtype)
     # cells padded by what an offset can overrun, so a voxel's cells are found by one index
     pad = [(int(r) + 1, int(r) + 1) for r in reach]
     mixed = np.pad(cells, pad)
@@ -147,9 +162,11 @@ def _slab(ranks, support, z0, z1, h, T, reach, clip, lut):
             hit = (gap * gap).sum(1) < best[at] ** 2            # its box could hold a nearer point
             at, i = at[hit], i[hit]
         if at.size:
-            _nearest(best, at, pts, start[i], start[i + 1], tris)
+            _nearest(best, across, at, pts, start[i], start[i + 1], tris, outer)
     out[p[0] - z0, p[1], p[2]] = best
-    return out
+    other = np.zeros(out.shape, win.dtype)
+    other[p[0] - z0, p[1], p[2]] = across
+    return out, other
 
 
 def _mixed_cells(win):
@@ -179,8 +196,9 @@ def _reachable(cells, shape, reach):
 def _surface(ranks, support, cells, h, clip, lut):
     """Triangles of every structure's boundary in every mixed cell.
 
-    Returns ``(keys, start, tris)``: the sorted ``cell * classes + class`` of each piece, and
-    its triangles ``tris[start[i]:start[i + 1]]``, ``(n, 3, 3)`` mm from the cell's first corner.
+    Returns ``(keys, start, tris, outer)``: the sorted ``cell * classes + class`` of each piece, and
+    its triangles ``tris[start[i]:start[i + 1]]``, ``(n, 3, 3)`` mm from the cell's first corner,
+    and the winner outside each of a triangle's vertices, ``(n, 3)``.
     """
     win = ranks[0]
     Z, Y, X = win.shape
@@ -198,7 +216,7 @@ def _surface(ranks, support, cells, h, clip, lut):
     mask = (inside[:, _TETS] * np.array([1, 2, 4, 8])).sum(-1).astype(np.int8)      # (pieces, 6)
 
     rk, su = ranks.reshape(len(ranks), -1), support.reshape(len(support), -1)
-    owner, tris = [], []
+    owner, tris, outer = [], [], []
     for m, triangles in _CASES.items():
         piece, tet = np.nonzero(mask == m)
         if not piece.size:
@@ -206,16 +224,19 @@ def _surface(ranks, support, cells, h, clip, lut):
         v = _TETS[tet]
         for tri in triangles:
             corners = np.empty((piece.size, 3, 3), np.float32)
+            far = np.empty((piece.size, 3), win.dtype)
             for j, (a, b) in enumerate(tri):
                 ca, cb = v[:, a], v[:, b]
                 t = _crossing(rk, su, win.ravel(), base[which[piece]], ca, cb, step, clip, lut)
                 corners[:, j] = (_CORNERS[ca] + t * (_CORNERS[cb] - _CORNERS[ca])) * h
+                far[:, j] = corner[which[piece], cb]
             owner.append(piece)
             tris.append(corners)
+            outer.append(far)
     owner = np.concatenate(owner)
     order = np.argsort(owner, kind="stable")
     start = np.concatenate([[0], np.cumsum(np.bincount(owner, minlength=len(keys)))])
-    return keys, start, np.concatenate(tris)[order]
+    return keys, start, np.concatenate(tris)[order], np.concatenate(outer)[order]
 
 
 def _crossing(rk, su, win, base, ca, cb, step, clip, lut):
@@ -258,8 +279,9 @@ def _crossing(rk, su, win, base, ca, cb, step, clip, lut):
     return t[:, None]
 
 
-def _nearest(best, at, point, first, last, tris):
-    """Lower ``best[at]`` to the distance from ``point`` to the nearest of each one's triangles."""
+def _nearest(best, across, at, point, first, last, tris, outer):
+    """Lower ``best[at]`` to the distance from ``point`` to the nearest of each one's triangles,
+    and where that lowers it, set ``across[at]`` to the winner outside that triangle."""
     n = last - first
     ends = np.cumsum(n)
     i = 0
@@ -270,8 +292,17 @@ def _nearest(best, at, point, first, last, tris):
         where = np.repeat(np.arange(i, j), count)
         begin = np.concatenate([[0], np.cumsum(count)[:-1]])
         t = np.arange(where.size) - np.repeat(begin - first[i:j], count)
-        d = np.sqrt(np.minimum.reduceat(_point_triangle2(point, tris[t]), begin))
-        best[at[i:j]] = np.minimum(best[at[i:j]], d)        # a voxel is here once per call
+        d2 = _point_triangle2(point, tris[t])
+        low = np.minimum.reduceat(d2, begin)
+        d = np.sqrt(low)
+        won = d < best[at[i:j]]                             # a voxel is here once per call
+        best[at[i:j][won]] = d[won]
+        k = np.nonzero((d2 == np.repeat(low, count)) & np.repeat(won, count))[0]
+        k = k[np.unique(where[k], return_index=True)[1]]    # the first of equals
+        # beside a triple line a triangle's vertices can face different structures: the vertex
+        # nearest the voxel is the one nearest its foot point, so that one says
+        v = ((tris[t[k]] - point) ** 2).sum(2).argmin(1)
+        across[at[where[k]]] = outer[t[k], v]
         i = j
 
 

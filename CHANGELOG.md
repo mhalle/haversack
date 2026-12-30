@@ -12,6 +12,10 @@
   store says which it holds (`distance_method`: `surface` or `axis`; stores without the key are
   `axis`). A reader that places surfaces from the ratio of two stored distances lands 0.013-0.027
   voxel off at the median, where the old layer gave 0.003-0.011.
+- **The rank store names the structure across the nearest surface**, in a new optional array
+  `neighbor` beside `distance` (CPU builds). With it a reader has the signed distance on both sides
+  of every boundary, and gets much of a selection's distance by lookup: 95-100 % of the band inside
+  most selections, 45-99 % outside. It takes 0.12-0.20 MB where `distance` takes 0.40-0.48.
 
 ## [0.18.0] - 2026-12-29
 

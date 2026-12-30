@@ -281,6 +281,20 @@ def verify(path: Path, deep: bool = False, quiet: bool = False) -> bool:
             t = m.get("distance_truncation")
             rep.check(t is None or t > 0, f"parts/{i}: distance_truncation {t} is not positive")
 
+        if "neighbor" in g:
+            rep.check("distance" in g, f"parts/{i}: neighbor array but no distance array")
+            rep.check(tuple(g["neighbor"].shape) == shape,
+                      f"parts/{i}: neighbor grid {tuple(g['neighbor'].shape)} != ranks {shape}")
+            rep.check(g["neighbor"].dtype == ranks.dtype,
+                      f"parts/{i}: neighbor dtype {g['neighbor'].dtype} != ranks {ranks.dtype} - "
+                      "it holds class + 1 like ranks")
+            if "distance" in g and tuple(g["neighbor"].shape) == shape:
+                nb = np.asarray(g["neighbor"][:])
+                rep.check(bool(((nb > 0) == (np.asarray(g["distance"][:]) > 0)).all()),
+                          f"parts/{i}: neighbor must be present exactly where distance is")
+                rep.check(not bool(((nb == np.asarray(ranks[0])) & (nb > 0)).any()),
+                          f"parts/{i}: neighbor names the voxel's own structure")
+
         if "junction" in g or "junction_pair" in g:
             # The pair is meaningless without the byte and vice versa, and the byte is a uint8
             # with no scale without its truncation and half-range.
@@ -323,13 +337,13 @@ def verify(path: Path, deep: bool = False, quiet: bool = False) -> bool:
         # shift now that it honors it. Restated here rather than imported: a verifier that
         # imports the builder inherits the builder's mistakes.
         want_data = {"corner": "node", "center": "cell"}.get(m.get("resample_alignment"))
-        for nm in ("ranks", "support", "tail", "occupancy", "distance", "junction",
+        for nm in ("ranks", "support", "tail", "occupancy", "distance", "neighbor", "junction",
                    "junction_pair"):
             if nm not in g:
                 continue
             err = _rejects(lambda: validate_array(g[nm]))
             rep.check(err is None, f"parts/{i}/{nm}: duckn rejects the geometry: {err}")
-            if nm in ("distance", "junction", "junction_pair"):
+            if nm in ("distance", "neighbor", "junction", "junction_pair"):
                 continue
             ax = g[nm].attrs.asdict().get("duckn", {}).get("axes", [])
             cen = {a.get("centering") for a in ax if a.get("space_direction")}

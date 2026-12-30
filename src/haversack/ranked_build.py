@@ -1049,16 +1049,16 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
             if pre.exists() and part.get("distance_voxels") == float(distance_voxels):
                 dist = np.load(pre)
                 trunc = float(part["distance_truncation"])
-                method = "axis"             # what the CUDA kernel computes, until it is ported
+                method, neighbor = "axis", None             # what the CUDA kernel computes, until it is ported
                 say(f"    distance: precomputed at emit (T={trunc:.3f} mm)", flush=True)
             else:
                 if pre.exists():
                     say(f"    distance: emit used {part.get('distance_voxels')} voxels, "
                           f"{distance_voxels} requested - recomputing", flush=True)
                 trunc = float(distance_voxels) * min(eff)
-                from .surface_distance import exact_distance_field
-                dist = exact_distance_field(rk_all, su_all, part["clip"], eff, trunc,
-                                            levels=rf_levels(block))
+                from .surface_distance import distance_layers
+                dist, neighbor = distance_layers(rk_all, su_all, part["clip"], eff, trunc,
+                                                 levels=rf_levels(block))
                 method = "surface"
             chunks, shards = layout(dist.shape)
             # the one encoded array whose decode IS a value mapping: stated, so any duckn reader
@@ -1082,6 +1082,15 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
             # the axis-seeded one, which reads too far beside a slanted surface. Absent: "axis"
             block["distance_method"] = method
             del dist
+            if neighbor is not None:
+                # which structure is across that nearest surface, class + 1 as `ranks` holds it
+                nz = g.create_array("neighbor", shape=neighbor.shape, dtype=neighbor.dtype,
+                                    chunks=chunks, shards=shards,
+                                    compressors=zarr.codecs.ZstdCodec(level=9),
+                                    attributes=attrs(direction, eff, origin, list_axis=False,
+                                                     centering=centering))
+                nz[:] = neighbor
+            del neighbor
             # The triple-line layer, at the same truncation: what `distance` cannot say about
             # where two structures divide a shared surface. Thin tubes, written slab-wise. An
             # emit that computed it on the worker ships it dense, and is read back sparse.
@@ -1172,7 +1181,7 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
                         meta, items, engine, parts_kept=parts, distance_voxels=distance_voxels,
                         layers=sorted({k for n in root["parts"].group_keys()
                                        for k in root[f"parts/{n}"].array_keys()
-                                       if k in ("occupancy", "distance", "junction")}))}))
+                                       if k in ("occupancy", "distance", "neighbor", "junction")}))}))
     write_readme(st)
 
 

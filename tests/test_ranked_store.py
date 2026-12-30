@@ -299,7 +299,7 @@ def test_build_writes_the_same_store_into_a_directory_and_a_zip_and_both_verify(
     with rs.open_store(a) as sa, rs.open_store(b) as sb:
         xa, xb = _arrays(sa.root), _arrays(sb.root)
         assert xa.keys() == xb.keys()
-        assert {"0/ranks", "0/support", "0/occupancy", "0/distance", "0/junction",
+        assert {"0/ranks", "0/support", "0/occupancy", "0/distance", "0/neighbor", "0/junction",
                 "0/junction_pair"} <= xa.keys()
         for k in xa:
             if k.endswith("@"):
