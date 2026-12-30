@@ -134,6 +134,20 @@ def test_the_metal_kernel_matches_the_torch_path_bit_for_bit(run):
 
 
 
+def test_the_store_says_how_its_distances_were_measured(run):
+    import torch
+    import zarr
+
+    from haversack import ranked_store as rs
+    _, path = run["linear"]
+    with rs.open_store(path) as st:
+        blocks = [str(g.attrs.asdict()) for _, g in st.root.members(max_depth=None)
+                  if isinstance(g, zarr.Group) and "distance" in g]
+    assert blocks
+    want = "axis" if torch.cuda.is_available() else "surface"
+    assert all(f"'distance_method': '{want}'" in b for b in blocks)
+
+
 def test_the_store_is_read_as_library_parts(run):
     from haversack import ranked_store as rs
     _, path = run["linear"]

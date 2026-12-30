@@ -1,5 +1,11 @@
 # The distance field on a GPU — plan (2026-09-01), built, and measured (2026-09-02)
 
+> **Superseded on the CPU (2026-12-30).** The method below seeds with distances along the grid
+> axes, which are too large beside a slanted surface. The builder now uses
+> `haversack.surface_distance`, which measures to the surface's own triangles; the CUDA kernel
+> still computes the method below, and porting it is the open step. The new one is a gather too:
+> each voxel looks up the cells around it, nearest first.
+>
 > **Status.** Built as `haversack.ranked.distance_field` (torch), byte-exact against the numpy
 > reference on real stores, and computed at emit time on the CUDA worker. **The dense premise
 > holds where it was aimed and nowhere else.** On an L40S a 52 Mvoxel part takes **0.5–0.6 s**,

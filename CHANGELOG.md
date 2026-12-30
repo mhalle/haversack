@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- **The rank store's `distance` layer is measured to the surface itself** instead of along the grid
+  axes, when the store is built on the CPU (`haversack.surface_distance`). The old layer read too
+  far beside every slanted surface: 0.13 voxel on average for a plane at 45 degrees, 0.18 on the
+  full diagonal, where the new one is within the byte's own step. On three real 3 mm scans, against
+  the models' full logits, the average error went from 0.19-0.23 mm to 0.02-0.05 mm and the 99th
+  percentile from 0.83-0.89 mm to 0.15-0.53 mm. Same array, same encoding, 1-2 % more bytes; a build
+  takes about 4-10 s where it took 1-3 s. **A CUDA worker still computes the old kind**, and the
+  store says which it holds (`distance_method`: `surface` or `axis`; stores without the key are
+  `axis`). A reader that places surfaces from the ratio of two stored distances lands 0.013-0.027
+  voxel off at the median, where the old layer gave 0.003-0.011.
+
 ## [0.18.0] - 2026-12-29
 
 **The nnU-Net model hub as a catalog**: 38 CT models nnU-Net's authors published with nnU-Net 2.9

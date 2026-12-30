@@ -48,12 +48,18 @@ def _torch_devices():
 # test that runs against only one would certify the other by association. Resolution is LAZY:
 # each param skips on its own missing dependency instead of a module-level importorskip
 # skipping everything (zarr's absence must not silence the torch tests, or vice versa).
-IMPL_NAMES = ["numpy"] + [f"torch-{d}" for d in _torch_devices()]
+# "surface" is what the builder writes: the same contract, measured to the surface itself.
+TORCH_NAMES = [f"torch-{d}" for d in _torch_devices()]
+IMPL_NAMES = ["numpy", "surface"] + TORCH_NAMES
 
 
 def _resolve(name):
     if name == "numpy":
         return _load_tools().distance_field
+    if name == "surface":
+        _load_tools()
+        from haversack.surface_distance import exact_distance_field
+        return exact_distance_field
     dev = name.split("-", 1)[1]
     torch_field = pytest.importorskip("haversack.ranked").distance_field
 
@@ -183,7 +189,7 @@ def test_seeding_follows_the_labelmap_not_the_runner_up(field):
         "no surface found at an argmax change whose overtaking class is not the runner-up")
 
 
-@pytest.mark.parametrize("name", [n for n in IMPL_NAMES if n != "numpy"])
+@pytest.mark.parametrize("name", TORCH_NAMES)
 def test_torch_matches_the_numpy_reference_within_one_quantum(name):
     """GPU float reassociation rules out byte-identity; one uint8 quantum is the bound.
 
@@ -216,7 +222,8 @@ def test_torch_matches_the_numpy_reference_within_one_quantum(name):
     assert (a > 0).mean() > 0.01, "vacuous: the band is empty"
 
 
-def test_baked_distances_reproduce_deficit_crossings():
+@pytest.mark.parametrize("name", ["numpy", "surface"])
+def test_baked_distances_reproduce_deficit_crossings(name):
     """The reseed shortcut: t = d_a/(d_a+d_b) from the BAKED field matches deficit-derived
     crossings wherever the surface is locally planar (the along-edge cosine cancels in the
     ratio). This is what lets a client reseed selections from ranks[0]+distance alone.
@@ -229,7 +236,7 @@ def test_baked_distances_reproduce_deficit_crossings():
     rad = np.sqrt(sum((c - center) ** 2 for c in g))
     ranks, support = _encode(radius - rad)
     T = 2.0 * min(SP)
-    q = rbs.distance_field(ranks, support, CLIP, SP, T)
+    q = _resolve(name)(ranks, support, CLIP, SP, T)
     dmm = np.where(q > 0, (1.0 - q.astype(np.float32) / 255.0) * T, T)
 
     inside = ranks[0] == 1

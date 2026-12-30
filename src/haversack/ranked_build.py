@@ -299,6 +299,10 @@ def distance_field(ranks, support, clip, spacing, truncation, levels=None):
     reaches 1.5 voxels and a trilinear corner reaches sqrt(3), so neither can be evaluated from
     the stored field. Two voxels is the floor, and it is expressed in voxels because the grid
     spacing was itself chosen to match the anatomy.
+
+    THE BUILDER NO LONGER USES THIS ONE. Its seeds are distances along an axis, too large beside
+    any slanted surface; `surface_distance.exact_distance_field` answers the same call from the
+    surface itself. This stays as the reference the CUDA kernel is held to.
     """
     d = _crossing_distance(ranks, support, clip, spacing, truncation, _lut(levels, clip))
     q = np.rint((1.0 - d / truncation) * DISTANCE_MAX)
@@ -1045,13 +1049,17 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
             if pre.exists() and part.get("distance_voxels") == float(distance_voxels):
                 dist = np.load(pre)
                 trunc = float(part["distance_truncation"])
+                method = "axis"             # what the CUDA kernel computes, until it is ported
                 say(f"    distance: precomputed at emit (T={trunc:.3f} mm)", flush=True)
             else:
                 if pre.exists():
                     say(f"    distance: emit used {part.get('distance_voxels')} voxels, "
                           f"{distance_voxels} requested - recomputing", flush=True)
                 trunc = float(distance_voxels) * min(eff)
-                dist = distance_field(rk_all, su_all, part["clip"], eff, trunc, levels=rf_levels(block))
+                from .surface_distance import exact_distance_field
+                dist = exact_distance_field(rk_all, su_all, part["clip"], eff, trunc,
+                                            levels=rf_levels(block))
+                method = "surface"
             chunks, shards = layout(dist.shape)
             # the one encoded array whose decode IS a value mapping: stated, so any duckn reader
             # gets millimeters - the distance truncated at T (q = 0 is "at or beyond T", which
@@ -1070,6 +1078,9 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
             # which play exactly the same roles for `support`.
             block["distance_truncation"] = round(trunc, 6)
             block["distance_max"] = DISTANCE_MAX
+            # provenance, not a decode parameter: "surface" is haversack.surface_distance, "axis"
+            # the axis-seeded one, which reads too far beside a slanted surface. Absent: "axis"
+            block["distance_method"] = method
             del dist
             # The triple-line layer, at the same truncation: what `distance` cannot say about
             # where two structures divide a shared surface. Thin tubes, written slab-wise. An
