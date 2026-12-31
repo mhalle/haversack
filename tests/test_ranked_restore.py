@@ -159,7 +159,7 @@ def test_the_store_is_read_as_library_parts(run):
     # the day rankfield cut format 0.4, though nothing about the store was wrong
     import rankfield as rf
     assert parts[0].field.meta["version"] == rf.FORMAT_VERSION
-    assert parts[0].field.meta["keep"] == "shell"
+    assert parts[0].field.meta["keep"] == rf.code.DEFAULT_KEEP
 
 
 def test_a_frameless_store_takes_its_geometry_from_the_array(run, monkeypatch):

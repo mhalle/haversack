@@ -718,6 +718,10 @@ gains `keep`, `gap_curve`, `gap_range` and `gap_origin`; the bytes changed in tw
   (`total_fast`, 3 mm to 1.5 mm, against the labels the run wrote from its own logits) the
   left 12th rib by 18.8 % at uniform clip 8, with 0.0596 % of all voxels moved. Depth was
   never the cause: depth 16 restored bit-identically to depth 6.
+  **`keep: "shell+runner-up"`** (rankfield 0.3.13) is the same rule and one class more: next to a
+  boundary the voxel's runner-up is kept too, past the clip if a plane is free, so the winner's
+  margin there is its lead over the true second class. The format is still 0.4 and a reader
+  needs no change; decode stored gaps at their true value, and never floor them at the clip.
 - **`gap_curve: "log"`**, `gap_range` 64, `gap_origin` 0.5: the byte follows a log curve
   over 0..64 logits, 0.004 logits per step at a tie. Every decoder indexes the same
   256-entry float32 table, `rankfield.levels(meta)` (a 0.2 part gets the uniform table over

@@ -16,7 +16,15 @@
   `neighbor` beside `distance` (CPU builds). With it a reader has the signed distance on both sides
   of every boundary, and gets much of a selection's distance by lookup: 95-100 % of the band inside
   most selections, 45-99 % outside. It takes 0.12-0.20 MB where `distance` takes 0.40-0.48.
-- **Every rank-field store recomputes once (`STORE_RULES` 3).** The two changes above move what a
+- **rankfield v0.3.13 and feldglas v0.2.9 pinned: surfaces read from a store follow the logits.** `ranked.margin` and
+  `ranked.decode_groups` read stored gaps at their true value, where they were floored at the
+  clip, and next to a boundary a store now keeps the voxel's runner-up. rankfield measured both
+  on ten real model runs: the worst structure's mean surface error went from 0.256 to 0.0038 mm
+  and its volume error from 22.4 % to 0.32 %, for 3.6 % more bytes in ranks and support. A
+  store's area statistic no longer reads low for it. feldglas 0.2.9 only moves its rankfield pin
+  to match, which `haversack[embed]` needs to resolve. **Code that relied on margins within
+  `[-clip, clip]` must clamp them itself.**
+- **Every rank-field store recomputes once (`STORE_RULES` 4).** The changes above move what a
   store holds without moving a format its key is built from, so a store cached by 0.18.0 would
   otherwise be served as this version's. Label results keep their keys.
 

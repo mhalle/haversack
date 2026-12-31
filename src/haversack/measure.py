@@ -48,7 +48,9 @@ second-order and no rule inside its cells can beat the cells; the way past it is
 smoother interpolant (cubic B-spline), not a finer rule. Adaptive subdivision would be
 wasted work and is deliberately absent.
 
-*Quantization biases area low, not just noisily.* See :func:`volume_area`.
+*A field floored at a clip reads low in area; a stored one no longer does.* rankfield's margin
+floored stored gaps at the clip to 0.3.12, and reads them at their true value since. See
+:func:`volume_area`.
 
 *Area is scale-dependent by nature.* It is a first-derivative functional, so it
 depends on the grid it was measured on in a way volume does not - a ripple at fixed
@@ -117,7 +119,9 @@ def _censored_fit(psi, clip, steps=2):
     the plain fit averages them in as if they were values - which flattens the plane and
     loses area. Real TotalSegmentator margins run 3-7 logits/mm against a 2.6 mm
     diagonal at 1.5 mm, so 30-95 % of straddling cells have such a corner and the loss
-    is 2-5 % of the surface. This is the single largest error in the module.
+    is 2-5 % of the surface. (All of this was measured on margins floored at the clip, as
+    rankfield's were to 0.3.12. Since 0.3.13 a stored gap past the clip reads at its true
+    value, and only a class absent from a voxel's list still reads the clip itself.)
 
     Dropping those corners is not enough on its own: ``|psi| >= clip`` is information,
     and a body with flat faces (a box, at a narrow band) has whole corner planes
@@ -177,10 +181,10 @@ def volume_area(margin, spacing, *, clip=None, slab: int = 16) -> tuple[float, f
     surface and the magnitude only has to be monotone through it, so clip and the uint8
     support cost the VOLUME nothing measurable (<= 0.03 % on every phantom).
 
-    The CLIP is not free for area, and the uint8 quantization has nothing to do with it
-    (measured: clipping alone reproduces the whole loss to three decimals - round-to-
-    nearest is noise, and noise on a surface adds area rather than removing it). Pass
-    ``clip`` to correct it; see :func:`_censored_fit` for what goes wrong and why the
+    A field FLOORED at the clip is not free for area, and the uint8 quantization has nothing
+    to do with it (measured: clipping alone reproduces the whole loss to three decimals -
+    round-to-nearest is noise, and noise on a surface adds area rather than removing it).
+    Pass ``clip`` to correct it; see :func:`_censored_fit` for what goes wrong and why the
     obvious repair is worse than the disease.
 
     The integration domain is the box the voxel centers span, which is half a voxel
@@ -188,10 +192,11 @@ def volume_area(margin, spacing, *, clip=None, slab: int = 16) -> tuple[float, f
     sit inside an envelope, and the phantoms refuse to be sampled that close.
 
     **Pass ``clip``** - ``code.meta["clip"]`` - whenever the field came out of a store.
-    Without it the saturated corners of straddling cells are read as values rather than
-    as bounds, and area comes out 1-5 % low on real margin gradients (see
-    :func:`_censored_fit`). It is not the default only because a field that was never
-    clipped has no such corners and must not have them invented.
+    A class absent at a corner reads the clip there, a bound and not a value (see
+    :func:`_censored_fit`). It matters far less than it did: with rankfield 0.3.13's true gaps,
+    phantoms' area from a store is within 0.25 % of the exact field's with ``clip`` or
+    without, where the floored margin was up to 1.4 % off. It is not the default only because
+    a field that was never clipped has no such corners and must not have them invented.
 
     Cropped to the structure's bounding box and streamed in z-slabs, because the
     obvious dense version allocates eight float64 copies of the volume: 3.3 GB for a

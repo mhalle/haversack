@@ -93,16 +93,12 @@ class TestAccuracy(unittest.TestCase):
                 self.assertLess(abs(v / b.volume_mm3 - 1), 0.02)
                 self.assertLess(abs(a / b.area_mm2 - 1), 0.03)
 
-    def test_the_stored_form_is_free_for_volume_and_biases_area_low(self):
-        """The asymmetry, measured. Clip and the support byte cost the volume nothing;
-        they cost area 0.3-1.1 %, and always in the same direction, because quantizing a
-        field is a low-pass filter and area is a first-derivative functional. An area
-        read out of a store is a slight under-estimate by construction - still an order
-        of magnitude better than counting, but not a neutral measurement. (For one release
-        this test believed the log byte had made area free: it was reading rankfield
-        0.1.0's margin, which put lone winners at 64 logits instead of the clip.)"""
+    def test_the_stored_form_is_free_for_volume_and_area(self):
+        """What a store keeps costs neither measurement anything. Area used to read 0.3-1.1 %
+        low, always: rankfield's margin floored the stored gaps at the clip, which flattened
+        the field beside a surface. Since 0.3.13 it reads them at their true value, and what
+        is left is the support byte's rounding, of either sign."""
         g = _grid()
-        losses = []
         for b in (ph.sphere(20.0), ph.torus(26.0, 8.0), ph.star(20.0, 0.15, 4)):
             with self.subTest(b.name):
                 p = ph.Phantom((b,))
@@ -110,10 +106,7 @@ class TestAccuracy(unittest.TestCase):
                 code = ranked.encode(ph.logits(p, g), depth=2)
                 stored = measure.volume_area(ranked.margin(code, 1), g.spacing)
                 self.assertLess(abs(stored[0] / exact[0] - 1), 0.001, "volume is free")
-                self.assertLess(abs(stored[1] / exact[1] - 1), 0.015)
-                losses.append(stored[1] / exact[1] - 1)
-        self.assertTrue(all(x < 0 for x in losses),
-                        f"quantization should only ever remove area; got {losses}")
+                self.assertLess(abs(stored[1] / exact[1] - 1), 0.001, "area is free")
 
     def test_a_sharp_crease_reads_low_in_area_but_not_in_volume(self):
         """The known bias, pinned rather than left to be discovered. A trilinear field

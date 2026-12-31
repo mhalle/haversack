@@ -207,9 +207,8 @@ def _field_measurements(code) -> dict:
     skipped; a code with no ``labels`` (an older file, or a region head) is skipped
     whole rather than guessed at.
 
-    ``clip`` is passed on: the field came out of a store, so its straddling cells have
-    saturated corners, and reading those as values rather than as bounds costs 1-5 % of
-    the area. See :func:`haversack.measure._censored_fit`.
+    ``clip`` is passed on: the field came out of a store, where a class absent at a corner
+    reads the clip - a bound, not a value. See :func:`haversack.measure.volume_area`.
 
     Best-effort like everything else here: a structure this fails on simply has no
     field columns, and the counted ones are untouched.

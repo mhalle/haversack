@@ -40,8 +40,9 @@ DISTANCE_VOXELS = 2.0            # truncation of the emitted distance field, in 
 #: an ARRAY's seg block is still written as 0.9 (duckn's SEG_VERSION); 0.14.0's stores would
 #: otherwise be served as this code's. 3 (2026-12-31): `distance` is measured to the surface
 #: itself (haversack.surface_distance, CPU builds) and `neighbor` stands beside it, in formats
-#: that did not change.
-STORE_RULES = 3
+#: that did not change. 4 (2026-12-31): rankfield 0.3.13 keeps the runner-up next to a
+#: boundary, which moves the ranks and support within its format 0.4.
+STORE_RULES = 4
 
 
 def store_extra_missing() -> list:

@@ -44,7 +44,7 @@ class TestEmit(unittest.TestCase):
         self.assertEqual(code.meta["depth"], 4)
         self.assertEqual(code.meta["clip"], 6.0)
         self.assertEqual(code.meta["version"], rf.FORMAT_VERSION)
-        self.assertEqual(code.meta["keep"], "shell")
+        self.assertEqual(code.meta["keep"], rf.code.DEFAULT_KEEP)
 
     def test_emit_is_a_noop_without_a_spec(self):
         self.assertIsNone(ranked.emit(None, "organs", _logits(K=4)))
