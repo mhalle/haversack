@@ -12,7 +12,8 @@ its surface is large.
 
 ON AN A10 five real parts of 7 to 58 Mvoxel take 0.3 to 1.0 s and at most 1.5 GiB beyond the arrays,
 where the numpy module takes 5 to 13 s on the same machine (2026-12-31). Two thirds of it is the distance from
-points to triangles. On Apple's GPU it is no faster than numpy, which is what a local build uses.
+points to triangles. On an M2's GPU they take 2.4 to 8.7 s and up to 4 GiB, where numpy takes 3.3 to
+14 s: not enough to share the GPU's memory for, so a local build uses numpy.
 """
 from __future__ import annotations
 
