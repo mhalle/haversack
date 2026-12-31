@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-31
+
+**Distances in a rank-field store are measured to the surface itself**, and the store names the
+structure on the other side of it. A laptop and a CUDA worker write the same two layers, equal to
+one step of the distance byte. Surfaces read from a store follow the model's logits more closely,
+with rankfield 0.3.13. Every cached rank-field store recomputes once; label results keep their
+keys. Code that relied on margins within `[-clip, clip]` must now clamp them itself.
+
 - **The rank store's `distance` layer is measured to the surface itself** instead of along the grid
   axes (`haversack.surface_distance`, and `surface_distance_torch` on a CUDA worker). The old layer read too
   far beside every slanted surface: 0.13 voxel on average for a plane at 45 degrees, 0.18 on the
