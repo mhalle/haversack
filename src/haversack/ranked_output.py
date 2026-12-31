@@ -38,8 +38,10 @@ DISTANCE_VOXELS = 2.0            # truncation of the emitted distance field, in 
 #: store follows duckn convention 1.2 - group metadata, seg 0.10 `layers`, the distance field in
 #: mm, bilateral FastSurfer channels named - and none of that moved the key on its own, because
 #: an ARRAY's seg block is still written as 0.9 (duckn's SEG_VERSION); 0.14.0's stores would
-#: otherwise be served as this code's.
-STORE_RULES = 2
+#: otherwise be served as this code's. 3 (2026-12-31): `distance` is measured to the surface
+#: itself (haversack.surface_distance, CPU builds) and `neighbor` stands beside it, in formats
+#: that did not change.
+STORE_RULES = 3
 
 
 def store_extra_missing() -> list:

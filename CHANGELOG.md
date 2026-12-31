@@ -16,6 +16,9 @@
   `neighbor` beside `distance` (CPU builds). With it a reader has the signed distance on both sides
   of every boundary, and gets much of a selection's distance by lookup: 95-100 % of the band inside
   most selections, 45-99 % outside. It takes 0.12-0.20 MB where `distance` takes 0.40-0.48.
+- **Every rank-field store recomputes once (`STORE_RULES` 3).** The two changes above move what a
+  store holds without moving a format its key is built from, so a store cached by 0.18.0 would
+  otherwise be served as this version's. Label results keep their keys.
 
 ## [0.18.0] - 2026-12-29
 
