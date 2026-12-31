@@ -42,7 +42,8 @@ DISTANCE_VOXELS = 2.0            # truncation of the emitted distance field, in 
 #: itself (haversack.surface_distance, CPU builds) and `neighbor` stands beside it, in formats
 #: that did not change. 4 (2026-12-31): rankfield 0.3.13 keeps the runner-up next to a
 #: boundary, which moves the ranks and support within its format 0.4.
-STORE_RULES = 4
+#: 5 (2026-12-31): the distance surface follows the logits where three structures meet.
+STORE_RULES = 5
 
 
 def store_extra_missing() -> list:

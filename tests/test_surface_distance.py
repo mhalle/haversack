@@ -81,11 +81,11 @@ def _blobs(shape=(18, 21, 37), K=5, seed=3):
 
 
 def _by_brute_force(ranks, support, clip, h, T, lv):
-    """Every triangle against every voxel of its structure: no cells, rings, boxes or slabs."""
+    """Every triangle against every voxel of its structure: no cells, rings, boxes or tiles."""
     h = np.asarray(h, np.float32)
     win = ranks[0]
     cells = sd._mixed_cells(win)
-    keys, start, tris, outer = sd._surface(ranks, support, np.array(np.nonzero(cells)), h, clip, _lut(lv, clip))
+    keys, start, tris, which, outer = sd._surface(ranks, support, cells, h, clip, _lut(lv, clip))
     n_class = int(win.max()) + 1
     out, sure = np.full(win.shape, T, np.float64), np.zeros(win.shape, int)
     for z, y, x in np.ndindex(win.shape):
@@ -93,7 +93,7 @@ def _by_brute_force(ranks, support, clip, h, T, lv):
         if not mine.size:
             continue
         cell = np.stack(np.unravel_index(keys[mine] // n_class, cells.shape), 1)
-        t = np.concatenate([tris[start[i]:start[i + 1]] + (c * h).astype(np.float32)
+        t = np.concatenate([tris[which[start[i]:start[i + 1]]] + (c * h).astype(np.float32)
                             for i, c in zip(mine, cell)])
         p = (np.array((z, y, x)) * h).astype(np.float32)
         d = np.sqrt(sd._point_triangle2(p, t))
@@ -131,11 +131,12 @@ def test_point_to_triangle_against_dense_samples():
     assert (got <= near + 1e-5).all() and (near - got).max() < 0.02
 
 
-def test_slabs_and_threads_do_not_change_a_byte(monkeypatch):
+def test_tiles_and_threads_do_not_change_a_byte(monkeypatch):
     ranks, support, clip, lv = _field(_blobs())
     want = sd.distance_layers(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv)
-    for slab, workers in ((1, 3), (5, 1), (64, 8)):
-        monkeypatch.setattr(sd, "SLAB", slab)
+    for tile, workers, crowd in (((1, 5, 64), 3, 9 ** 9), ((5, 64, 7), 1, 9 ** 9), ((64, 64, 64), 8, 300)):
+        monkeypatch.setattr(sd, "TILE", tile)
+        monkeypatch.setattr(sd, "CROWD", crowd)
         monkeypatch.setattr(sd, "WORKERS", workers)
         np.testing.assert_array_equal(
             sd.distance_layers(ranks, support, clip, (1.2, 1, 1), 2.0, levels=lv), want)
@@ -173,3 +174,61 @@ def test_the_neighbor_is_the_nearest_structure_not_the_runner_up():
     assert not ((across == ranks[0]) & (q > 0)).any()
     row = across[3, 3]
     assert list(row[4:12]) == [2, 2, 1, 1, 3, 3, 2, 2]
+
+
+@pytest.mark.parametrize("K", [3, 4])
+def test_where_three_structures_meet(K):
+    """Linear logits: each structure is convex, so the distance out of it is the least of the
+    distances to the planes where another draws level, and that one is what is across. Cut from the
+    corners' winners alone, the 99th percentile beside a triple line was 0.14 voxel and 6 % of the
+    neighbors were wrong."""
+    rng = np.random.default_rng(K)
+    errors, wrong = [], []
+    for _ in range(12):
+        at = np.stack(np.meshgrid(*[np.arange(16.0) - 8 + rng.uniform(-0.5, 0.5) for _ in range(3)],
+                                  indexing="ij"))
+        slope = rng.normal(size=(K, 3))
+        lg = 3 * np.tensordot(slope - slope.mean(0), at, 1)
+        win = lg.argmax(0)
+        lead = np.take_along_axis(lg, win[None], 0) - lg
+        apart = 3 * np.linalg.norm(slope[win] - slope[:, None, None, None], axis=-1)
+        away = np.where(apart > 0, lead / np.where(apart > 0, apart, 1), np.inf)
+        ranks, support, clip, lv = _field(lg)
+        q, across = sd.distance_layers(ranks, support, clip, (1, 1, 1), 2.0, levels=lv)
+        cells = [win[z:15 + z, y:15 + y, x:15 + x] for z in (0, 1) for y in (0, 1) for x in (0, 1)]
+        many = (np.diff(np.sort(np.stack(cells), 0), axis=0) != 0).sum(0) >= 2
+        ok = np.zeros(win.shape, bool)
+        ok[3:-3, 3:-3, 3:-3] = many[3:-2, 3:-2, 3:-2]
+        ok &= away.min(0) < 1.9
+        errors.append((_mm(q, 2.0) - away.min(0))[ok])
+        wrong.append((across != away.argmin(0) + 1)[ok])
+    errors, wrong = np.abs(np.concatenate(errors)), np.concatenate(wrong)
+    assert errors.size > 200
+    assert np.quantile(errors, 0.98) < 0.012 and errors.mean() < 0.005
+    assert wrong.mean() < 0.02
+
+
+def test_a_stored_tie_does_not_put_the_surface_on_the_voxel():
+    """The last corner leads by less than half a step of the byte, so its gap is stored as 0. The
+    parabola along the diagonal crosses near the first corner all the same."""
+    near = {}
+    for lead in (-0.0005, -0.02):
+        half = np.broadcast_to(np.array([[3.0, -3.0], [-3.0, lead]]) / 2, (4, 2, 2))
+        ranks, support, clip, lv = _field(np.stack([half, -half]))
+        q = sd.exact_distance_field(ranks, support, clip, (1, 1, 1), 2.0, levels=lv)
+        near[lead] = _mm(q, 2.0)[1, 1, 1]
+    assert near[-0.02] > 0.9
+    assert abs(near[-0.0005] - near[-0.02]) < 0.02
+
+
+def test_a_sliver_is_not_a_plane():
+    """Three points in a line up to rounding, and a voxel on the same line beyond them."""
+    rng = np.random.default_rng(0)
+    end, far = rng.uniform(0.2, 1, (2, 4000, 1, 3))
+    along = np.sort(rng.uniform(0, 1, (4000, 3, 1)), 1)
+    tri = (end + along * (far - end)).astype(np.float32)
+    beyond = end[:, 0] + 1.5 * (far - end)[:, 0]
+    tri = (tri - beyond[:, None]).astype(np.float32)                    # each one's voxel at the origin
+    got = np.sqrt(sd._point_triangle2(np.zeros(3, np.float32), tri))
+    want = (1.5 - along[:, 2, 0]) * np.linalg.norm((far - end)[:, 0], axis=1)
+    np.testing.assert_allclose(got, want, atol=1e-3)
