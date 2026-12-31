@@ -9,6 +9,10 @@ WHAT DIFFERS is what a GPU wants. A cell with two winners reads the pair's lead 
 rather than sharing each edge's crossing with its neighbors: the arithmetic repeats, but nothing is
 as large as the grid. Tables replace the loops over a tetrahedron's cases. The grid is one tile unless
 its surface is large.
+
+ON AN A10 five real parts of 7 to 58 Mvoxel take 0.3 to 1.0 s and at most 1.5 GiB beyond the arrays,
+where the numpy module takes 5 to 13 s on the same machine (2026-12-31). Two thirds of it is the distance from
+points to triangles. On Apple's GPU it is no faster than numpy, which is what a local build uses.
 """
 from __future__ import annotations
 
@@ -19,7 +23,9 @@ import torch
 
 from . import surface_distance as sd
 
-CROWD = 1 << 18             # mixed cells at a time: a tile with more is halved
+# mixed cells at a time: a tile with more is halved. Every tile pays for the whole search's launches: on
+# an A10 half this is up to 1.7x slower on real parts, and twice it at most 1.4x faster for more memory
+CROWD = 1 << 19
 PAIRS = 1 << 22             # point-triangle pairs evaluated at a time
 CUTS = 1 << 15              # pairs of structures, over all the cells cut at a time; eight winners are 28
 

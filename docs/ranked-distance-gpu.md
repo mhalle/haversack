@@ -5,8 +5,9 @@
 > which measures to the surface's own triangles, and the CUDA worker `surface_distance_torch`,
 > the same search on tensors: each voxel looks up the cells around it, nearest first, and stops
 > when none left can hold anything nearer. It is not dense: only voxels that a surface may be
-> near are visited. The two agree to one quantum (tests/test_surface_distance.py). Not yet run or
-> timed on a CUDA device; `ranked.distance_field` below is no longer called by the emit.
+> near are visited. On an A10 five real parts of 7 to 58 Mvoxel take 0.3 to 1.0 s (the kernel
+> below: 0.1 to 0.7 s); against numpy 280 of 6.8 M voxels near a surface differ, by one quantum,
+> and no neighbor does. `ranked.distance_field` below is no longer called by the emit.
 >
 > **Status.** Built as `haversack.ranked.distance_field` (torch), byte-exact against the numpy
 > reference on real stores, and computed at emit time on the CUDA worker. **The dense premise
