@@ -404,9 +404,9 @@ def _nearest(best, across, at, point, first, last, tris, which, outer):
         d = np.sqrt(low)
         won = d < best[at[i:j]]                             # a voxel is here once per call
         best[at[i:j][won]] = d[won]
-        k = np.nonzero((d2 == np.repeat(low, count)) & np.repeat(won, count))[0]
-        k = k[np.unique(where[k], return_index=True)[1]]    # the first of equals
-        across[at[where[k]]] = outer[t[k]]
+        # of structures equally near, the lowest: a rule no order of the triangles can change
+        far = np.where(d2 == np.repeat(low, count), outer[t], np.iinfo(outer.dtype).max)
+        across[at[i:j][won]] = np.minimum.reduceat(far, begin)[won]
         i = j
 
 

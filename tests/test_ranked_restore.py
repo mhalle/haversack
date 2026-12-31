@@ -135,7 +135,6 @@ def test_the_metal_kernel_matches_the_torch_path_bit_for_bit(run):
 
 
 def test_the_store_says_how_its_distances_were_measured(run):
-    import torch
     import zarr
 
     from haversack import ranked_store as rs
@@ -144,8 +143,53 @@ def test_the_store_says_how_its_distances_were_measured(run):
         blocks = [str(g.attrs.asdict()) for _, g in st.root.members(max_depth=None)
                   if isinstance(g, zarr.Group) and "distance" in g]
     assert blocks
-    want = "axis" if torch.cuda.is_available() else "surface"
-    assert all(f"'distance_method': '{want}'" in b for b in blocks)
+    assert all("'distance_method': 'surface'" in b for b in blocks)
+
+
+def test_a_cuda_workers_distance_is_the_builders(run, tmp_path, monkeypatch, request):
+    """The worker's half of the emit, on the CPU backend: what it leaves in the staging directory
+    goes into the store as computed, with the neighbor and the method that belong to it."""
+    import json
+
+    from haversack import ranked, ranked_build, ranked_output, surface_distance_torch
+    from haversack import ranked_store as rs
+    with rs.open_store(run["linear"][1]) as st:
+        g = st.root["parts/0"]
+        want = {n: np.asarray(g[n][:]) for n in ("ranks", "support", "distance", "neighbor")}
+    assert want["distance"].any()
+    for module, name in ((surface_distance_torch, "distance_layers"), (ranked, "junction_field")):
+        compute = getattr(module, name)
+        monkeypatch.setattr(module, name, lambda *a, _f=compute, **kw: _f(*a, **{**kw, "device": "cpu"}))
+    monkeypatch.setattr("torch.cuda.is_available", lambda: True)
+    monkeypatch.setattr("torch.cuda.get_device_name", lambda *a: "a GPU")
+    monkeypatch.setattr(ranked_build, "junction_sparse", lambda *a, **k: pytest.fail("not the worker's"))
+    from haversack import surface_distance
+    monkeypatch.setattr(surface_distance, "distance_layers", lambda *a, **k: pytest.fail("not the worker's"))
+    seen = {}
+    real = ranked_output.main
+
+    def main(image, task, outdir, *a, **kw):
+        seg = real(image, task, outdir, *a, **kw)
+        seen.update(json.loads((outdir / "meta.json").read_text())["parts"])
+        return seg
+
+    from haversack import pipeline
+    monkeypatch.setattr(ranked_output, "main", main)
+    d = tmp_path / "worker"
+    d.mkdir()
+    spec, store, cache = _two_part_task(d, [_ShapedStub(ORGANS._props), _StubModel(RIBS._props)])
+    monkeypatch.setattr(pipeline, "as_store", lambda *a, **k: store)
+    _, path = segment_to_store(str(_write_ct(d)), spec, tmp_path / "worker.duckn", case="rt", models=cache,
+                               device="cpu", envelope_mm=request.node.callspec.params["run"], grid=1.0, interp="linear",
+                               convention="corner", folds=(0,), quiet=True)
+    assert all(m["distance_method"] == "surface" for m in seen.values())
+    with rs.open_store(path) as st:
+        g = st.root["parts/0"]
+        assert g.attrs["duckn"]["extensions"]["ranked"]["distance_method"] == "surface"
+        got = {n: np.asarray(g[n][:]) for n in want}
+    for n in ("ranks", "support", "neighbor"):
+        np.testing.assert_array_equal(got[n], want[n])
+    assert np.abs(got["distance"].astype(int) - want["distance"]).max() <= 1
 
 
 def test_the_store_is_read_as_library_parts(run):

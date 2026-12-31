@@ -1049,7 +1049,9 @@ def _build_into(st, src, out, case, parts, allow_unnamed, distance_voxels, names
             if pre.exists() and part.get("distance_voxels") == float(distance_voxels):
                 dist = np.load(pre)
                 trunc = float(part["distance_truncation"])
-                method, neighbor = "axis", None             # what the CUDA kernel computes, until it is ported
+                # an emit from before the CUDA worker measured to the surface says no method
+                method = part.get("distance_method", "axis")
+                neighbor = np.load(src / f"{name}_neighbor.npy") if method == "surface" else None
                 say(f"    distance: precomputed at emit (T={trunc:.3f} mm)", flush=True)
             else:
                 if pre.exists():

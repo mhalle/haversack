@@ -35,6 +35,7 @@ PIPELINE = {"io", "preprocess", "frame", "network", "pipeline", "cli", "tasks", 
             "stream", "weights_fetch", "trainers", "result", "cache", "segmenter", "weights", "progress", "job",
             "serve", "client", "modal_app", "sources", "ecosystems", "preview", "statistics",
             "schemas", "content", "objectcache", "inputstore", "inputs", "jobstore", "jobpolicy", "filelock", "fetchlib", "attribution", "cache_admin", "ranked_store", "ranked_build", "surface_distance",
+            "surface_distance_torch",
             "ranked_output", "ranked_compose", "view", "ranked_restore", "duckn_io", "input_copy", "input_stream",
             "segments", "labelmap", "postprocess",
             # numpy only, at call time: the torch-free checkpoint reader (2026-10-22)

@@ -43,7 +43,8 @@ DISTANCE_VOXELS = 2.0            # truncation of the emitted distance field, in 
 #: that did not change. 4 (2026-12-31): rankfield 0.3.13 keeps the runner-up next to a
 #: boundary, which moves the ranks and support within its format 0.4.
 #: 5 (2026-12-31): the distance surface follows the logits where three structures meet.
-STORE_RULES = 5
+#: 6 (2026-12-31): a CUDA worker measures to that surface too, and writes `neighbor`.
+STORE_RULES = 6
 
 
 def store_extra_missing() -> list:
@@ -130,29 +131,26 @@ def _true_spacing(meta):
 
 
 def _emit_distance(part, code, out):
-    """The distance field, computed where the arrays already are - on the CUDA worker.
-
-    CUDA only, by measurement rather than principle: on MPS the dense torch kernel LOSES to
-    the optimized numpy band in the builder (6.4 s vs 2.8 s on a 52 Mvoxel part - dense does
-    ~40x the band's work and Apple bandwidth does not absorb it), so a local emit skips this
-    and the builder computes it at build time instead. Either way the store gets the field;
-    this only decides which machine pays.
+    """The distance to the surface and what is across it, computed where the arrays already are -
+    on the CUDA worker. Elsewhere the builder computes the same two layers from the numpy
+    reference (`haversack.surface_distance`), to one quantum; this only decides which machine pays.
     """
     import torch
     if not torch.cuda.is_available() or "frame" not in code.meta:
         return {}
-    from haversack.ranked import distance_field
+    from haversack.surface_distance_torch import distance_layers
     t = time.perf_counter()
     eff = _true_spacing(code.meta)
     truncation = DISTANCE_VOXELS * min(eff)
     from rankfield import levels           # call time: the CLI imports this module on every segment
-    dist = distance_field(code.ranks, code.support, clip=float(code.meta["clip"]), levels=levels(code.meta),
-                          spacing_zyx=eff, truncation=truncation, device="cuda")
+    dist, neighbor = distance_layers(code.ranks, code.support, float(code.meta["clip"]), eff, truncation,
+                                     levels=levels(code.meta), device="cuda")
     np.save(out / f"{part}_distance.npy", dist)
+    np.save(out / f"{part}_neighbor.npy", neighbor)
     print(f"  {part:<12} distance on {torch.cuda.get_device_name(0)} in "
           f"{time.perf_counter() - t:.1f}s (T={truncation:.3f} mm)", flush=True)
     return {"distance_truncation": round(truncation, 6), "distance_max": 255,
-            "distance_voxels": DISTANCE_VOXELS}
+            "distance_voxels": DISTANCE_VOXELS, "distance_method": "surface"}
 
 
 def _emit_junction(part, code, out, dist_meta):

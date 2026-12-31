@@ -1,10 +1,12 @@
 # The distance field on a GPU — plan (2026-09-01), built, and measured (2026-09-02)
 
-> **Superseded on the CPU (2026-12-30).** The method below seeds with distances along the grid
-> axes, which are too large beside a slanted surface. The builder now uses
-> `haversack.surface_distance`, which measures to the surface's own triangles; the CUDA kernel
-> still computes the method below, and porting it is the open step. The new one is a gather too:
-> each voxel looks up the cells around it, nearest first.
+> **Superseded (2026-12-31).** The method below seeds with distances along the grid axes, which
+> are too large beside a slanted surface. The builder now uses `haversack.surface_distance`,
+> which measures to the surface's own triangles, and the CUDA worker `surface_distance_torch`,
+> the same search on tensors: each voxel looks up the cells around it, nearest first, and stops
+> when none left can hold anything nearer. It is not dense: only voxels that a surface may be
+> near are visited. The two agree to one quantum (tests/test_surface_distance.py). Not yet run or
+> timed on a CUDA device; `ranked.distance_field` below is no longer called by the emit.
 >
 > **Status.** Built as `haversack.ranked.distance_field` (torch), byte-exact against the numpy
 > reference on real stores, and computed at emit time on the CUDA worker. **The dense premise

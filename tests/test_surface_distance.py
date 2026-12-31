@@ -12,6 +12,7 @@ from haversack.ranked_build import _lut, distance_field
 
 rf = pytest.importorskip("rankfield")
 torch = pytest.importorskip("torch")
+from haversack import surface_distance_torch as st  # noqa: E402
 
 
 def _field(logits, depth=6):
@@ -176,36 +177,84 @@ def test_the_neighbor_is_the_nearest_structure_not_the_runner_up():
     assert list(row[4:12]) == [2, 2, 1, 1, 3, 3, 2, 2]
 
 
-@pytest.mark.parametrize("K", [3, 4])
-def test_where_three_structures_meet(K):
-    """Linear logits: each structure is convex, so the distance out of it is the least of the
-    distances to the planes where another draws level, and that one is what is across. Cut from the
-    corners' winners alone, the 99th percentile beside a triple line was 0.14 voxel and 6 % of the
-    neighbors were wrong."""
-    rng = np.random.default_rng(K)
-    errors, wrong = [], []
-    for _ in range(12):
-        at = np.stack(np.meshgrid(*[np.arange(16.0) - 8 + rng.uniform(-0.5, 0.5) for _ in range(3)],
-                                  indexing="ij"))
-        slope = rng.normal(size=(K, 3))
-        lg = 3 * np.tensordot(slope - slope.mean(0), at, 1)
-        win = lg.argmax(0)
-        lead = np.take_along_axis(lg, win[None], 0) - lg
-        apart = 3 * np.linalg.norm(slope[win] - slope[:, None, None, None], axis=-1)
-        away = np.where(apart > 0, lead / np.where(apart > 0, apart, 1), np.inf)
+def _linear(K, h, rng, n=16):
+    """``K`` structures with linear logits, so each is convex and the distance out of it is the least of
+    the distances to the planes where another draws level: ``(logits, distance, across, beside, seen)``.
+
+    ``beside``: the voxel is a corner of a cell with three winners. ``seen``: both structures win a corner
+    of the cell its nearest surface point is in. One that slips between the samples (thick slices) is
+    in no array the distance is computed from."""
+    h = np.asarray(h, float)
+    off = rng.uniform(-0.5, 0.5, 3)
+    at = np.stack(np.meshgrid(*[(np.arange(n) - n / 2 + o) * s for o, s in zip(off, h)], indexing="ij"))
+    slope = rng.normal(size=(K, 3)) * 3 / h.max()
+    lg = np.tensordot(slope - slope.mean(0), at, 1)
+    win = lg.argmax(0)
+    lead = np.take_along_axis(lg, win[None], 0) - lg
+    toward = slope[win] - slope[:, None, None, None]
+    apart = np.linalg.norm(toward, axis=-1)
+    away = np.where(apart > 0, lead / np.where(apart > 0, apart, 1), np.inf)
+    truth, other = away.min(0), away.argmin(0)
+    g = np.take_along_axis(toward, other[None, ..., None], 0)[0]
+    foot = np.stack(np.indices(win.shape), -1) - g / np.linalg.norm(g, axis=-1)[..., None] * truth[..., None] / h
+    cell = np.clip(np.floor(foot).astype(int), 0, n - 2)
+    corners = np.stack([win[tuple(np.moveaxis(cell + c, -1, 0))] for c in np.ndindex(2, 2, 2)])
+    seen = (corners == win).any(0) & (corners == other).any(0)
+    beside = np.zeros(win.shape, bool)
+    cells = np.stack([win[z:n - 1 + z, y:n - 1 + y, x:n - 1 + x] for z, y, x in np.ndindex(2, 2, 2)])
+    beside[:-1, :-1, :-1] = (np.diff(np.sort(cells, 0), axis=0) != 0).sum(0) >= 2
+    return lg, truth, other + 1, beside, seen
+
+
+@pytest.mark.parametrize("h, compute", [(h, sd.distance_layers) for h in (
+    (1, 1, 1), (3, 0.8, 0.8), (5, 0.7, 0.7), (0.8, 0.8, 3), (1.5, 1, 0.6))] + [((5, 0.7, 0.7), st.distance_layers)])
+def test_where_structures_meet_at_any_spacing(h, compute):
+    """Cut from the corners' winners alone, the 99th percentile beside a triple line was 0.14 voxel
+    and 6 % of the neighbors were wrong."""
+    T, rng = 2.0 * min(h), np.random.default_rng(3)
+    out = []
+    for K in (3, 4, 5) * 4:
+        lg, truth, other, beside, seen = _linear(K, h, rng)
         ranks, support, clip, lv = _field(lg)
-        q, across = sd.distance_layers(ranks, support, clip, (1, 1, 1), 2.0, levels=lv)
-        cells = [win[z:15 + z, y:15 + y, x:15 + x] for z in (0, 1) for y in (0, 1) for x in (0, 1)]
-        many = (np.diff(np.sort(np.stack(cells), 0), axis=0) != 0).sum(0) >= 2
-        ok = np.zeros(win.shape, bool)
-        ok[3:-3, 3:-3, 3:-3] = many[3:-2, 3:-2, 3:-2]
-        ok &= away.min(0) < 1.9
-        errors.append((_mm(q, 2.0) - away.min(0))[ok])
-        wrong.append((across != away.argmin(0) + 1)[ok])
-    errors, wrong = np.abs(np.concatenate(errors)), np.concatenate(wrong)
-    assert errors.size > 200
-    assert np.quantile(errors, 0.98) < 0.012 and errors.mean() < 0.005
-    assert wrong.mean() < 0.02
+        q, across = compute(ranks, support, clip, h, T, levels=lv)
+        ok = seen & (truth < 0.95 * T)
+        ok[:3] = ok[-3:] = ok[:, :3] = ok[:, -3:] = ok[..., :3] = ok[..., -3:] = False
+        out.append(np.stack([np.abs(_mm(q, T) - truth)[ok] / min(h), (across != other)[ok], beside[ok]]))
+    error, wrong, beside = np.concatenate(out, 1)
+    for where in (beside > 0, beside == 0):
+        assert where.sum() > 100
+        assert np.quantile(error[where], 0.98) < 0.025 and error[where].max() < 0.12
+        assert wrong[where].mean() < 0.01
+
+
+DEVICES = ["cpu"] + ["cuda"] * torch.cuda.is_available() + ["mps"] * torch.backends.mps.is_available()
+
+
+def _noise(K, n, scale=3.0):
+    return np.random.default_rng(K).normal(size=(K, n, n, n)) * scale
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("case", ["blobs", "thick", "noise", "many", "ties", "shallow", "slice", "one", "tiny",
+                                  "tiles"])
+def test_the_torch_version_gives_the_same_layers(device, case, monkeypatch):
+    lg, h, depth = {"thick": (_blobs(), (3, 0.8, 0.7), 6), "noise": (_noise(5, 14), (1.2, 1, 1), 6),
+                    "many": (_noise(300, 9), (1, 1, 1), 6), "ties": (np.round(_noise(4, 12, 1.0)), (1, 1, 1), 6),
+                    "shallow": (_noise(8, 12), (1, 1, 1), 2), "slice": (_blobs()[:, :1], (1, 1, 1), 6),
+                    "one": (np.stack([np.ones((4, 5, 6)), np.zeros((4, 5, 6))]), (1, 1, 1), 6),
+                    "tiny": (_blobs(), (1e-4, 1e-4, 1.2e-4), 6)}.get(case, (_blobs(), (1.2, 1, 1), 6))
+    if case == "tiles":
+        for name, value in (("CROWD", 200), ("PAIRS", 1000), ("CUTS", 20)):
+            monkeypatch.setattr(st, name, value)
+    ranks, support, clip, lv = _field(lg, depth)
+    want, across = sd.distance_layers(ranks, support, clip, h, 2.0 * min(h), levels=lv)
+    got, other = st.distance_layers(ranks, support, clip, h, 2.0 * min(h), levels=lv, device=device)
+    assert got.dtype == want.dtype and other.dtype == across.dtype and got.shape == want.shape
+    off = np.abs(got.astype(int) - want)
+    assert off.max() <= 1 and (off > 0).mean() < 0.01
+    np.testing.assert_array_equal(other > 0, got > 0)
+    both = (got > 0) & (want > 0)
+    assert (other != across)[both].sum() <= 0.002 * both.sum()          # equally near to within rounding
 
 
 def test_a_stored_tie_does_not_put_the_surface_on_the_voxel():

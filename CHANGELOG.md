@@ -3,17 +3,17 @@
 ## [Unreleased]
 
 - **The rank store's `distance` layer is measured to the surface itself** instead of along the grid
-  axes, when the store is built on the CPU (`haversack.surface_distance`). The old layer read too
+  axes (`haversack.surface_distance`, and `surface_distance_torch` on a CUDA worker). The old layer read too
   far beside every slanted surface: 0.13 voxel on average for a plane at 45 degrees, 0.18 on the
   full diagonal, where the new one is within the byte's own step. On three real 3 mm scans, against
   the models' full logits, the average error went from 0.19-0.23 mm to 0.02-0.05 mm and the 99th
   percentile from 0.83-0.89 mm to 0.15-0.53 mm. Same array, same encoding, 1-2 % more bytes; a build
-  takes 4-14 s a part on four cores where it took 1-3 s. **A CUDA worker still computes the old kind**, and the
+  takes 2-10 s a part on four cores where it took 1-3 s. The
   store says which it holds (`distance_method`: `surface` or `axis`; stores without the key are
   `axis`). A reader that places surfaces from the ratio of two stored distances lands 0.013-0.027
   voxel off at the median, where the old layer gave 0.003-0.011.
 - **The rank store names the structure across the nearest surface**, in a new optional array
-  `neighbor` beside `distance` (CPU builds). With it a reader has the signed distance on both sides
+  `neighbor` beside `distance`. With it a reader has the signed distance on both sides
   of every boundary, and gets much of a selection's distance by lookup: 95-100 % of the band inside
   most selections, 45-99 % outside. It takes 0.12-0.20 MB where `distance` takes 0.40-0.48.
 - **Where three or more structures meet, both follow the logits.** The surface there is each pair's
@@ -30,7 +30,7 @@
   store's area statistic no longer reads low for it. feldglas 0.2.9 only moves its rankfield pin
   to match, which `haversack[embed]` needs to resolve. **Code that relied on margins within
   `[-clip, clip]` must clamp them itself.**
-- **Every rank-field store recomputes once (`STORE_RULES` 5).** The changes above move what a
+- **Every rank-field store recomputes once (`STORE_RULES` 6).** The changes above move what a
   store holds without moving a format its key is built from, so a store cached by 0.18.0 would
   otherwise be served as this version's. Label results keep their keys.
 
