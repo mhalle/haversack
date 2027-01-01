@@ -111,6 +111,21 @@ def test_encoding_slab_by_slab_is_encoding_the_whole_field():
         np.testing.assert_array_equal(got[1], whole[1])
 
 
+def test_slabs_do_not_show_where_planes_are_free():
+    """Format 0.5 keeps more classes where a plane is free, and looks past the neighbors for
+    them. The union above fills its planes, so it could not tell: slabs cut with one plane of
+    halo differed from the whole field here, on every seed."""
+    rng, parts = np.random.default_rng(0), []
+    for p in range(3):
+        parts.append(_part(f"p{p}", rng.normal(0, 10, (4,) + SHAPE), [0] + list(range(3 * p + 1, 3 * p + 4)), depth=8))
+    parts = [(n, arrs, m) for n, arrs, m, _l in parts]
+    whole = rc.compose(parts, depth=8, device="cpu", slab=SHAPE[0])
+    for slab in (1, 2, 3):
+        got = rc.compose(parts, depth=8, device="cpu", slab=slab)
+        np.testing.assert_array_equal(got[0], whole[0])
+        np.testing.assert_array_equal(got[1], whole[1])
+
+
 def test_the_batch_decode_is_rankfields_deficit():
     name, (ranks, support), meta, _l = _union(4)[0]
     field = rankfield.RankField(ranks=ranks, support=support, tail=None, meta=meta,

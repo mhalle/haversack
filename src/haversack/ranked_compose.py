@@ -32,9 +32,10 @@ The composed scores are NOT a softmax: within one part their differences are log
 parts they are painting margins. So the field is encoded without a tail and says so
 (``scores: composed``); a probability read from it would be a number with no meaning.
 
-Encoded slab by slab with one plane of halo: the encoder's keep rule looks at a voxel's 26
-neighbors and nothing further, so each slab's interior is what one encode of the whole field
-would write (held byte for byte by tests/test_ranked_compose.py).
+Scored slab by slab and fed to ``rankfield.Encoder``, which writes what one encode of the whole
+field would (held byte for byte by tests/test_ranked_compose.py). How far its keep rule looks
+past a voxel is its own affair: this module once cut slabs with one plane of halo, which was the
+rule's reach until format 0.5 looked further.
 """
 from __future__ import annotations
 
@@ -137,7 +138,7 @@ def compose(parts, *, depth: int, device=None, slab: int = 8):
     without a tail. ``meta`` is the encoder's plus ``scores``/``composed``; the caller adds the
     placement it took from the parts."""
     torch = _torch()
-    from rankfield import encode
+    from rankfield import Encoder
     if len(parts) < 2:
         raise ValueError("compose takes a union: two or more parts")
     _check_one_grid(parts)
@@ -168,18 +169,11 @@ def compose(parts, *, depth: int, device=None, slab: int = 8):
             L.scatter_reduce_(0, chan[p].view(-1, 1, 1, 1).expand_as(sp), sp, reduce="amax")
         return L
 
-    ranks = support = meta = None
+    enc = Encoder(depth=depth, clip=COMPOSED_CLIP, with_tail=False, slab=slab, planes=Z)
     for z0 in range(0, Z, slab):
-        z1 = min(Z, z0 + slab)
-        lo, hi = max(0, z0 - 1), min(Z, z1 + 1)      # one plane of halo: the keep rule's reach
-        enc = encode(scores(lo, hi), depth=depth, clip=COMPOSED_CLIP, with_tail=False)
-        a = z0 - lo
-        if ranks is None:
-            ranks = np.empty((enc.ranks.shape[0], Z, Y, X), enc.ranks.dtype)
-            support = np.empty((enc.support.shape[0], Z, Y, X), np.uint8)
-            meta = dict(enc.meta)
-        ranks[:, z0:z1] = enc.ranks[:, a:a + (z1 - z0)]
-        support[:, z0:z1] = enc.support[:, a:a + (z1 - z0)]
+        enc.put(scores(z0, min(Z, z0 + slab)))
+    code = enc.close()
+    ranks, support, meta = code.ranks, code.support, dict(code.meta)
     meta["shape"] = [Z, Y, X]
     meta["scores"] = "composed"
     meta["composed"] = {"rule": RULE, "rule_version": RULE_VERSION, "margin_scale": s,

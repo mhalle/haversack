@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- **Ready for rankfield's format 0.5**, which removes small false pieces between structures. Stores of
+  earlier formats are read as before. Once haversack's rankfield pin moves, every cached rank-field
+  store recomputes, and earlier releases refuse the new stores. `tools/ranked_verify.py` checks the curve and the
+  keep rule of 0.4 and 0.5 stores too; it checked only 0.3's.
+- **A union's field is encoded by `rankfield.Encoder`** instead of in slabs with one plane of overlap.
+  The bytes are the same today. With format 0.5, whose rule looks further, the old slabs would have left seams.
+- `stream` takes `choose_slab` from rankfield itself; the module it came from is renamed there.
+
 ## [0.19.0] - 2026-12-31
 
 **Distances in a rank-field store are measured to the surface itself**, and the store names the

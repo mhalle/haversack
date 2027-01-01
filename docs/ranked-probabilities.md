@@ -177,6 +177,9 @@ just **ranks + support**, two arrays in which zero means "nothing here".
 `max_tail` is recorded in metadata precisely so a consumer can check whether the depth it was
 given is deep enough for what it wants to do, rather than trusting a default.
 
+Format 0.5 changes no array. It stores a class at more voxels, and a restore leaves a class out
+where a corner does not store it; rankfield's document has the rule and what it was measured on.
+
 ### The second tail: temperature (format 0.4)
 
 Everything above is the tail at T = 1. **A distillation at temperature T needs the tail at T,

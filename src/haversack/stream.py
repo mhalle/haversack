@@ -186,14 +186,13 @@ class Sink:
         if self.spec is None:
             return max(1, BLOCK_BYTES // (K * Y * X * 2))
         import rankfield as rf
-        from rankfield.encode import choose_slab
         # what is left is what the encoder may use. A block is an encoder slab, so that a slab
         # is encoded as it came and not joined from pieces
         shape = self.labels.src_shape
         self.budget = network.ranked_encode_budget(self.labels.out.device)
         self._encoder = rf.Encoder(depth=self.spec.depth, clip=self.spec.clip, memory_budget=self.budget,
                                    planes=shape[0])
-        return choose_slab(shape, K, min(self.spec.depth, K), 1, self.budget)
+        return rf.choose_slab(shape, K, min(self.spec.depth, K), 1, self.budget)
 
     def put(self, block: torch.Tensor) -> None:
         self.labels.put(block)

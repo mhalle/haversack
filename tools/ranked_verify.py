@@ -31,12 +31,15 @@ from rankfield.store import KNOWN_VERSIONS as RANKED_VERSIONS   # never restated
 
 REQUIRED_RANKED = ("version", "mode", "classes", "depth", "clip", "gap_unit", "support_max",
                    "rank_sentinel", "labels", "part", "task", "model_grid", "envelope")
-CURVE_KEYS_03 = ("gap_curve", "gap_range", "gap_origin", "keep")
+CURVE_KEYS = ("gap_curve", "gap_range", "gap_origin")     # every format since 0.3
+#: The keep rules formats 0.3 and 0.4 name in their block. 0.5 has one rule and no ``keep``.
+KEEP_RULES = {"0.3": ("shell", "clip"), "0.4": ("shell", "clip", "shell+runner-up")}
 #: Formats whose BYTES an older README misreads - not every format. 0.4 is absent on
 #: purpose: with the default single tail (T=1, all haversack writes) its bytes are 0.3's,
 #: so a 0.4 part under the 0.3 README decodes correctly. A store carrying tails at other
-#: temperatures would need the README to document them; nothing here writes one yet.
-README_MUST_MENTION = {"0.3": "format 0.3"}
+#: temperatures would need the README to document them; nothing here writes one yet. 0.5's
+#: bytes decode as 0.4's, but a class absent at a corner no longer means the same to a restore.
+README_MUST_MENTION = {"0.3": "format 0.3", "0.5": "format 0.5"}
 
 
 class Report:
@@ -210,14 +213,15 @@ def verify(path: Path, deep: bool = False, quiet: bool = False) -> bool:
         rep.check(str(m["version"]) in RANKED_VERSIONS,
                   f"parts/{i}: ranked block version {m['version']!r} is not one this reader "
                   f"knows {RANKED_VERSIONS} - upgrade with tools/ranked_upgrade_format.py")
-        if str(m["version"]) == "0.3":
-            miss3 = [k for k in CURVE_KEYS_03 if k not in m]
-            rep.check(not miss3, f"parts/{i}: ranked 0.3 block missing {miss3}")
+        if str(m["version"]) != "0.2":
+            keeps = KEEP_RULES.get(str(m["version"]))
+            miss3 = [k for k in CURVE_KEYS + (("keep",) if keeps else ()) if k not in m]
+            rep.check(not miss3, f"parts/{i}: ranked {m['version']} block missing {miss3}")
             # Values, not just presence: a block that names a curve no reader knows, or a
             # range or origin that describes none, passes a key check and then fails inside
             # every decoder. Ask the reference reader itself - what it refuses, this refuses.
-            rep.check(m.get("keep") in ("shell", "clip"),
-                      f"parts/{i}: keep {m.get('keep')!r} is not a keep rule (shell, clip)")
+            rep.check(keeps is None or m.get("keep") in keeps,
+                      f"parts/{i}: keep {m.get('keep')!r} is not a keep rule of format {m['version']} {keeps}")
             try:
                 import rankfield
                 rankfield.levels(m)

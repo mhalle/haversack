@@ -65,7 +65,6 @@ def test_a_block_is_no_larger_than_it_says():
 
 
 def test_the_encoder_gets_the_budget_that_is_recorded_and_a_block_is_its_slab():
-    from rankfield.encode import choose_slab
     import rankfield
     made, real = [], rankfield.Encoder
     budget = 400_000
@@ -74,7 +73,7 @@ def test_the_encoder_gets_the_budget_that_is_recorded_and_a_block_is_its_slab():
         sink = stream.Sink(_labels(), RankedSpec(sink=None, depth=3, clip=2.0))
         n = sink.planes(W.K, 11, 17)
     assert made[0]["memory_budget"] == sink.budget == budget
-    assert n == choose_slab(W.SRC, W.K, 3, 1, budget) and 1 <= n < W.SRC[0]
+    assert n == rankfield.choose_slab(W.SRC, W.K, 3, 1, budget) and 1 <= n < W.SRC[0]
 
 
 def test_auto_asks_about_the_ring_this_model_would_hold():

@@ -753,6 +753,22 @@ probabilities at T = 1 reads exactly what it read before and may ignore it. A re
 finds a temperature it was not given must refuse rather than renormalize with the wrong
 tail - `rankfield.tail_at` does.
 
+## Ranked format 0.5 (rankfield)
+
+Bytes, level table and tails are 0.4's. Two things changed, both about a class that is NOT stored
+at a voxel, which reads as `-clip` there however far behind it really is:
+
+- **The writer keeps more.** In a cell whose corners have different winners, a class that comes
+  near winning somewhere inside is stored at every corner at its true gap, where a plane is free.
+  There is one keep rule now, so the block has no `keep`.
+- **A reader that interpolates must leave a class out where it is not known.** In each cell a class
+  may win only if every corner with any weight stores it, or if it is the stored winner
+  (`ranks[0]`) at one of them. `rankfield.restore` does this for a 0.5 part.
+
+Without them a class could win between two others that are far apart, and a small false piece of it
+appeared there. On 12 CTs (`total_fast`) 480 such pieces became 14, for 1 % more bytes. **Do not apply the
+second rule to a 0.4 part or an older one**: it hides true pieces there. Those are restored as before.
+
 
 ## Restoring from the store
 
