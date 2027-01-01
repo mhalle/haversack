@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Saving the rank-field store of a task with several models is faster**, and the store holds the same arrays.
+  Composing the models' fields no longer uses an operation that is very slow on Apple GPUs, and sends the
+  fields to the device at the size they are stored at; the occupancy index is made a plane at a time.
+
 ## [0.20.0] - 2026-12-31
 
 **Rank-field stores no longer make small false pieces between structures.** Every cached rank-field store

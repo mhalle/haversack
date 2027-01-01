@@ -83,6 +83,16 @@ def _device(device):
     return str(best_device())
 
 
+def _to_device(a, device):
+    """A uint8 or uint16 array as int64 on ``device``. It crosses at the size it is stored at, and is
+    widened there. torch's uint16 is not on every device: the same 16 bits cross as int16."""
+    torch = _torch()
+    a = np.array(a)                                  # out of the file; torch wants it writable
+    if a.dtype == np.uint16:
+        return torch.from_numpy(a.view(np.int16)).to(device).to(torch.int64) & 0xFFFF
+    return torch.from_numpy(a).to(device).to(torch.int64)
+
+
 def deficits(ranks, support, meta, z0: int, z1: int, device):
     """``(K, z1 - z0, Y, X)`` float32 on ``device``: every channel's stored deficit over planes
     ``z0:z1`` - ``rankfield.deficit`` for all channels at once (0 for the winner, ``-levels[s]``
@@ -91,8 +101,7 @@ def deficits(ranks, support, meta, z0: int, z1: int, device):
     from rankfield import levels
     K, clip = int(meta["classes"]), float(meta["clip"])
     lv = torch.as_tensor(levels(meta), device=device)
-    rk = torch.from_numpy(np.asarray(ranks[:, z0:z1]).astype(np.int64)).to(device)
-    su = torch.from_numpy(np.asarray(support[:, z0:z1]).astype(np.int64)).to(device)
+    rk, su = _to_device(ranks[:, z0:z1], device), _to_device(support[:, z0:z1], device)
     out = torch.full((K + 1,) + tuple(rk.shape[1:]), -clip, dtype=torch.float32, device=device)
     out.scatter_(0, rk[0:1], 0.0)
     for j in range(1, rk.shape[0]):
@@ -103,7 +112,7 @@ def deficits(ranks, support, meta, z0: int, z1: int, device):
 def _ordered(d, ranks, z0, z1, device):
     """``d`` with every channel but the stored winner held at least :data:`TIE_FLOOR` behind it."""
     torch = _torch()
-    win = torch.from_numpy(np.asarray(ranks[0, z0:z1]).astype(np.int64) - 1).to(device)
+    win = _to_device(ranks[0, z0:z1], device) - 1
     held = torch.clamp(d, max=-TIE_FLOOR)
     return held.scatter_(0, win.unsqueeze(0), 0.0)
 
@@ -148,6 +157,8 @@ def compose(parts, *, depth: int, device=None, slab: int = 8):
     index = np.full(max(labels) + 1, -1, dtype=np.int64)
     index[labels] = np.arange(len(labels))
     chan = [torch.as_tensor(index[lut[1:]], device=dev) for lut in luts]   # channel 0 never paints
+    # the same maximum either way, but MPS takes seconds over scatter_reduce_ (2027-01-01)
+    distinct = [len(set(lut[1:].tolist())) == len(lut) - 1 for lut in luts]
     G = len(labels)
     Z, Y, X = (int(v) for v in np.asarray(parts[0][1][1]).shape[1:])
     s = float(MARGIN_SCALE)
@@ -166,7 +177,10 @@ def compose(parts, *, depth: int, device=None, slab: int = 8):
             win = claims[p] if later[p] is None else torch.minimum(claims[p], later[p])
             top = d[1:].amax(0)
             sp = s * win.unsqueeze(0) + d[1:] - top.unsqueeze(0)
-            L.scatter_reduce_(0, chan[p].view(-1, 1, 1, 1).expand_as(sp), sp, reduce="amax")
+            if distinct[p]:
+                L[chan[p]] = torch.maximum(L[chan[p]], sp)
+            else:                                    # two channels of one label: the larger
+                L.scatter_reduce_(0, chan[p].view(-1, 1, 1, 1).expand_as(sp), sp, reduce="amax")
         return L
 
     enc = Encoder(depth=depth, clip=COMPOSED_CLIP, with_tail=False, slab=slab, planes=Z)

@@ -126,6 +126,22 @@ def test_slabs_do_not_show_where_planes_are_free():
         np.testing.assert_array_equal(got[1], whole[1])
 
 
+@pytest.mark.parametrize("dev", ["cpu"] + ["mps"] * torch.backends.mps.is_available() + ["cuda"] * torch.cuda.is_available())
+def test_channels_that_share_a_label_give_it_the_larger_score(dev):
+    """A part with a label of its own for every channel goes another way than one that repeats a label."""
+    rng = np.random.default_rng(6)
+    a, b = rng.normal(0, 3, (4,) + SHAPE), rng.normal(0, 3, (4,) + SHAPE)
+    def composed(lut):
+        parts = [_part("a", a, [0, 1, 2, 3], depth=4), _part("b", b, lut, depth=4)]
+        got = rc.compose([(n, arrs, m) for n, arrs, m, _l in parts], depth=8, device=dev)
+        return _argmax_labels(got[0], got[3]), _painted(parts)
+    apart, want = composed([0, 4, 5, 6])
+    np.testing.assert_array_equal(apart, want)
+    joined, want = composed([0, 4, 4, 6])
+    np.testing.assert_array_equal(joined, want)
+    np.testing.assert_array_equal(joined, np.where(apart == 5, 4, apart))
+
+
 def test_the_batch_decode_is_rankfields_deficit():
     name, (ranks, support), meta, _l = _union(4)[0]
     field = rankfield.RankField(ranks=ranks, support=support, tail=None, meta=meta,
@@ -133,6 +149,17 @@ def test_the_batch_decode_is_rankfields_deficit():
     got = rc.deficits(ranks, support, meta, 0, SHAPE[0], "cpu").numpy()
     for ch in range(meta["classes"]):
         np.testing.assert_array_equal(got[ch], rankfield.deficit(field, ch))
+
+
+@pytest.mark.parametrize("dev", ["cpu"] + ["mps"] * torch.backends.mps.is_available() + ["cuda"] * torch.cuda.is_available())
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint16])
+def test_stored_numbers_reach_the_device_whole(dev, dtype):
+    want = np.arange(np.iinfo(dtype).max + 1)
+    stored = want.astype(dtype)
+    stored.setflags(write=False)                                # as a file mapped to memory is
+    got = rc._to_device(stored, dev)
+    assert got.dtype == torch.int64 and got.device.type == dev
+    np.testing.assert_array_equal(got.cpu().numpy(), want)
 
 
 @pytest.mark.parametrize("key, value", [

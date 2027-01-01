@@ -742,17 +742,22 @@ def occupancy(ranks, support, K, smax, brick=BRICK):
     """
     shape = ranks.shape[1:]
     nb = tuple(int(np.ceil(s / brick)) for s in shape)
-    idx = np.zeros((K,) + nb, np.uint8)
-    bz, by, bx = (np.arange(s) // brick for s in shape)
-    flat = (bz[:, None, None] * nb[1] * nb[2]
-            + by[None, :, None] * nb[2] + bx[None, None, :]).ravel()
-    flatidx = idx.reshape(K, -1)
-    for j in range(ranks.shape[0]):
-        val = np.full(shape, smax, np.uint8) if j == 0 else support[j - 1]
-        ok = (ranks[j] != 0).ravel()
-        cls = (ranks[j].astype(np.int64) - 1).ravel()[ok]
-        np.maximum.at(flatidx, (cls, flat[ok]), val.ravel()[ok])
-    return idx, nb
+    across = nb[1] * nb[2]
+    # (Zb, K + 1, Yb, Xb), flat past the first; row 0 takes what a dropped entry, rank 0, would write
+    out = np.zeros((nb[0], (K + 1) * across), np.uint8)
+    brick_of = (np.arange(shape[1]) // brick)[:, None] * nb[2] + np.arange(shape[2]) // brick
+    for z in range(shape[0]):                       # a plane at a time: it and its bricks stay in the cache
+        here = out[z // brick]
+        for j in range(ranks.shape[0]):
+            at = ranks[j, z].astype(np.int64) * across + brick_of
+            if j == 0:
+                here[at] = smax                     # a winner's value is the most there is
+                continue
+            val = np.asarray(support[j - 1, z])
+            more = val > here[at]                   # few are: most voxels of a brick repeat what is there
+            np.maximum.at(here, at[more], val[more])
+    idx = out.reshape(nb[0], K + 1, nb[1], nb[2]).transpose(1, 0, 2, 3)[1:]
+    return np.ascontiguousarray(idx), nb
 
 
 def brick_geometry(direction, eff, origin, brick, nb):
