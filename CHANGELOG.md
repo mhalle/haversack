@@ -5,6 +5,11 @@
 - **Saving the rank-field store of a task with several models is faster**, and the store holds the same arrays.
   Composing the models' fields no longer uses an operation that is very slow on Apple GPUs, and sends the
   fields to the device at the size they are stored at; the occupancy index is made a plane at a time.
+- **`haversack remote submit --with-hf-token`** (and `remote embed`) sends your Hugging Face token
+  with an `hf:` input, so a server can fetch a private or gated dataset. The server has taken the
+  token in a header for a long time and no client sent one. It is sent only when asked for, never
+  follows a redirect, and is now documented with what it does not protect: the result is cached
+  and readable by path like any other.
 
 ## [0.20.0] - 2026-12-31
 

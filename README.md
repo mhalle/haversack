@@ -501,7 +501,18 @@ haversack remote submit scan.nii.gz --task ts.v2:total_fast --deliverables none
 haversack remote submit idc:<crdc_series_uuid> --task ts.v2:total --deliverables statistics
 ```
 
-Without the flag a job gets the server's own set (`GET /v1/health` lists it), which is also
+A private or gated Hugging Face dataset needs your token, and `--with-hf-token` sends it - the
+one in `HF_TOKEN`, else the one `hf auth login` saved - for the server to fetch that input with:
+
+```bash
+haversack remote submit hf:<org>/<repo>@<commit-sha>/<path> --task ts.v2:total_fast --with-hf-token -o labels.seg.nrrd
+```
+
+It is never sent unasked. It guards the download and nothing after it: the labels and the
+preview are cached like any result, readable by path without a token by whoever can reach the
+server and knows the identifier, and the fetched input stays in the server's cache for later jobs.
+
+Without `--deliverables` a job gets the server's own set (`GET /v1/health` lists it), which is also
 the most a request may name. A deliverable is never part of the result: declining the
 preview computes the same labels under the same key, and asking for it later is a cache hit
 that renders it then - or says why it cannot. The command line's `segment` renders neither.

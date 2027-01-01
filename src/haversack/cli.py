@@ -900,6 +900,11 @@ def _command_line() -> click.Group:
                                "(default: the server's own set). Not part of the result: "
                                'declining a preview recomputes nothing, and asking for one '
                                'later is a cache hit that renders it')),
+            click.Option(['--with-hf-token'], is_flag=True,
+                         help=('send your Hugging Face token (HF_TOKEN, or the one `hf auth '
+                               'login` saved) with an hf: input, for the server to fetch a '
+                               'private or gated dataset with. What it computes is then cached '
+                               'like any result: readable by path without a token')),
             click.Option(['--no-wait'], is_flag=True, help='print the job id and return'),
         ])
     remote.add_command(remote_submit)
@@ -919,6 +924,11 @@ def _command_line() -> click.Group:
                          help='where to save the field (default: <input>_<encoder>.zarr.zip)'),
             click.Option(['--int8'], is_flag=True,
                          help='store tokens as int8 with a per-channel scale (another result than fp16)'),
+            click.Option(['--with-hf-token'], is_flag=True,
+                         help=('send your Hugging Face token (HF_TOKEN, or the one `hf auth '
+                               'login` saved) with an hf: input, for the server to fetch a '
+                               'private or gated dataset with. What it computes is then cached '
+                               'like any result: readable by path without a token')),
             click.Option(['--no-wait'], is_flag=True, help='print the job id and return'),
         ])
     remote.add_command(remote_encode)
@@ -1367,7 +1377,14 @@ def _cmd_remote(args) -> int:
     if not token:
         token = local_token_for(server)
         token_source = f"the local server's file {local_token_file(server)}"
-    c = RemoteClient(server, token=token, token_source=token_source if token else None)
+    extra = {}
+    if getattr(args, "with_hf_token", False):
+        from .client import hugging_face_token
+        from .errors import InputError
+        if not args.input.startswith("hf:"):
+            raise InputError(f"--with-hf-token goes with an hf: input, not {args.input}")
+        extra = {"source_tokens": {"hf": hugging_face_token()}}
+    c = RemoteClient(server, token=token, token_source=token_source if token else None, **extra)
     if args.rcmd == "tasks":
         for t in c.tasks():
             print(t)

@@ -21,9 +21,43 @@ class RemoteError(HaversackError):
     """The server refused or failed a request."""
 
 
+#: The header a source's own token travels in, ``prefix=token`` (serve.source_tokens_of).
+SOURCE_TOKEN_HEADER = "Haversack-Source-Token"
+
+
+def hugging_face_token() -> str:
+    """This user's Hugging Face token, looked for where Hugging Face's own tools look:
+    ``HF_TOKEN``, then the file ``hf auth login`` writes. Read only when a caller asks to send
+    it (``--with-hf-token``): a server is somebody's machine, and a token that happens to be
+    in the environment must not go to one unasked."""
+    token = (os.environ.get("HF_TOKEN") or "").strip()
+    if token:
+        return token
+    home = os.environ.get("HF_HOME") or os.path.join(
+        os.environ.get("XDG_CACHE_HOME") or "~/.cache", "huggingface")
+    path = Path(os.environ.get("HF_TOKEN_PATH") or os.path.join(home, "token")).expanduser()
+    try:
+        token = path.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        token = ""
+    if not token:
+        raise InputError("no Hugging Face token here: set HF_TOKEN, or run `hf auth login`")
+    return token
+
+
 class RemoteClient:
+    """``source_tokens`` maps a source's prefix to a token for it, ``{"hf": "hf_..."}``: a
+    :meth:`submit` that names an input of that source sends its token along, for the server to
+    fetch with. No other request carries one."""
+
     def __init__(self, server: str, *, token: str | None = None, timeout: float = 60.0,
-                 token_source: str | None = None):
+                 token_source: str | None = None, source_tokens: dict | None = None):
+        self._source_tokens = dict(source_tokens or {})
+        for prefix, secret in self._source_tokens.items():
+            # the header's grammar is prefix=token[,prefix=token]; never echo the value
+            if not secret or any(c in secret for c in ", \t\r\n") or not secret.isascii():
+                raise InputError(f"the {prefix} token is empty or holds a comma, a space or a "
+                                 "character no token has")
         try:
             import httpx
         except ImportError as e:
@@ -62,10 +96,25 @@ class RemoteClient:
     def _unreachable(self, e: Exception) -> "RemoteError":
         return RemoteError(f"cannot reach {self.where}: {e.__class__.__name__}: {e}")
 
+    def _past_redirect(self, r):
+        """The answer behind a redirect of a request that carried a source token, without the
+        token. Only such a request is sent with ``follow_redirects=False``: httpx drops
+        Authorization when a redirect leaves the host, and knows nothing of this header. A 303
+        ("see other", how Modal hands over a slow request) is a GET of the answer and needs no
+        source token; any other redirect would repeat the request, token included."""
+        if r.status_code != 303:
+            raise RemoteError(f"{self.where} redirects to {r.headers.get('Location')}; a source "
+                              "token is not sent on: give that address as the server")
+        onward = r.next_request
+        onward.headers.pop(SOURCE_TOKEN_HEADER, None)
+        return self._http.send(onward, follow_redirects=True)
+
     def _json(self, method: str, path: str, *, _retries: int = 3, **kw) -> dict:
         for attempt in range(_retries + 1):
             try:
                 r = self._http.request(method, path, **kw)
+                if r.is_redirect:
+                    r = self._past_redirect(r)
             except self._httpx.TransportError as e:    # refused, DNS, timeout: one line, no trace
                 raise self._unreachable(e) from None
             if r.status_code in (429, 503) and attempt < _retries:
@@ -259,7 +308,10 @@ class RemoteClient:
             if prefix == "idc":
                 src["crdc_series_uuid"] = ident
             data["source"] = json.dumps([src])
-            r = self._json("POST", "/v1/jobs", data=data)
+            secret = self._source_tokens.get(prefix)
+            extra = ({"headers": {SOURCE_TOKEN_HEADER: f"{prefix}={secret}"},
+                      "follow_redirects": False} if secret else {})
+            r = self._json("POST", "/v1/jobs", data=data, **extra)
         else:
             p = Path(image)
             with open(p, "rb") as f:

@@ -408,6 +408,15 @@ bytes under the source's identity, whoever fetched them. An input that is not DI
 twin has no such route. `haversack remote tags SPEC` is the client; `haversack tags SPEC` reads
 the same thing locally, for any input haversack reads.
 
+**A source's own token** travels in the `Haversack-Source-Token` header of the request that
+computes - `hf=<token>`, comma-separated for several sources - and reaches only that job's fetch:
+no status, listing or job record carries it. `hf:` and `zenodo:` send it to the repository as a
+bearer token and drop it where a download redirects to another host (`zenodo:` still refuses a
+record that is not open); `s3:`, `gs:` and `github:` refuse one. `haversack remote submit
+--with-hf-token` is the client. The token guards the download, not what comes of it: the result
+is readable by path like any other, and the input stays in the cache, where a later job naming it
+needs no token. `dicom.json` refuses the tags of an input fetched with one.
+
 ## Results as inputs
 
 A job's input can be a result this server computed: `{"kind": "result", "id": "<key>"}`,
