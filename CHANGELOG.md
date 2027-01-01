@@ -2,12 +2,21 @@
 
 ## [Unreleased]
 
-- **Ready for rankfield's format 0.5**, which removes small false pieces between structures. Stores of
-  earlier formats are read as before. Once haversack's rankfield pin moves, every cached rank-field
-  store recomputes, and earlier releases refuse the new stores. `tools/ranked_verify.py` checks the curve and the
-  keep rule of 0.4 and 0.5 stores too; it checked only 0.3's.
+## [0.20.0] - 2026-12-31
+
+**Rank-field stores no longer make small false pieces between structures.** Every cached rank-field store
+recomputes once; label results keep their keys. Earlier releases refuse the new stores.
+
+- **rankfield v0.4.1 and feldglas v0.2.10 pinned: stores are written in ranked format 0.5.** A class
+  that a voxel does not store could win between two others far apart, and a small false piece of it
+  appeared there. The encoder now stores a class wherever it comes near winning, and a restore leaves it
+  out where a corner does not store it. Against the full logits, `ts.v2:total` on one CT went from 15 false
+  pieces to none on the scan's grid, and from 24 to none at 1 mm; `total_fast` on 12 CTs went from 480
+  to 14, all single voxels, for 1 % more bytes. Stores of earlier formats are read as before, with the pieces they
+  have. `tools/ranked_verify.py` checks the curve and the keep rule of 0.4 and 0.5 stores too; it
+  checked only 0.3's.
 - **A union's field is encoded by `rankfield.Encoder`** instead of in slabs with one plane of overlap.
-  The bytes are the same today. With format 0.5, whose rule looks further, the old slabs would have left seams.
+  Format 0.5 looks further than that, and the old slabs would have left seams.
 - `stream` takes `choose_slab` from rankfield itself; the module it came from is renamed there.
 
 ## [0.19.0] - 2026-12-31
