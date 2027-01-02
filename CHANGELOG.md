@@ -1,7 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.21.0] - 2027-01-01
 
+**Rank-field stores are written faster, with the same bytes, and a server can fetch a private or gated
+Hugging Face dataset with your token.** Every cached result keeps its key.
+
+- **rankfield v0.4.2 and feldglas v0.2.11 pinned: encoding is faster, and writes the same bytes.** rankfield
+  measured 22 % less time on an A10 for the five models of `ts.v2:total` and 13 % for `total_fast`; on a
+  CPU the gain is largest with many classes.
 - **Saving the rank-field store of a task with several models is faster**, and the store holds the same arrays.
   Composing the models' fields no longer uses an operation that is very slow on Apple GPUs, and sends the
   fields to the device at the size they are stored at; the occupancy index is made a plane at a time.
