@@ -751,7 +751,7 @@ def occupancy(ranks, support, K, smax, brick=BRICK):
         for j in range(ranks.shape[0]):
             at = ranks[j, z].astype(np.int64) * across + brick_of
             if j == 0:
-                here[at] = smax                     # a winner's value is the most there is
+                here[at] = np.maximum(here[at], smax)   # all of a brick's winners write the same value
                 continue
             val = np.asarray(support[j - 1, z])
             more = val > here[at]                   # few are: most voxels of a brick repeat what is there

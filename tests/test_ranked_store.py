@@ -639,16 +639,17 @@ def test_names_the_run_reported_keep_the_scheme_and_a_callers_own_do_not(tmp_pat
             assert rs.read_segmentation(st.root).labeling_scheme == want
 
 
-@pytest.mark.parametrize("dtype, K", [(np.uint8, 9), (np.uint16, 400)])
+@pytest.mark.parametrize("dtype, K", [(np.uint8, 9), (np.uint8, 200), (np.uint16, 400)])
 @pytest.mark.parametrize("shape", [(9, 10, 11), (4, 4, 4), (1, 7, 5)])
-def test_the_occupancy_index_is_each_bricks_largest_value_of_each_class(dtype, K, shape):
+@pytest.mark.parametrize("top", [255, 100])                     # 100: some values are over the winner's
+def test_the_occupancy_index_is_each_bricks_largest_value_of_each_class(dtype, K, shape, top):
     from haversack.ranked_build import occupancy
     rng = np.random.default_rng(K)
     ranks = np.argsort(rng.random((K,) + shape), axis=0)[:4].astype(dtype) + dtype(1)
     support = np.sort(rng.integers(1, 255, (3,) + shape), axis=0)[::-1].astype(np.uint8)
     gone = rng.random(shape) < 0.4                              # the dropped come last, 0 in both
     ranks[3][gone], support[2][gone] = 0, 0
-    got, nb = occupancy(ranks, support, K, 255, brick=4)
+    got, nb = occupancy(ranks, support, K, top, brick=4)
     assert nb == tuple(-(-s // 4) for s in shape) and got.dtype == np.uint8
     want = np.zeros((K,) + nb, np.uint8)
     for z, y, x in np.ndindex(*shape):
@@ -656,5 +657,5 @@ def test_the_occupancy_index_is_each_bricks_largest_value_of_each_class(dtype, K
             c = int(ranks[j, z, y, x]) - 1
             if c >= 0:
                 at = (c, z // 4, y // 4, x // 4)
-                want[at] = max(want[at], 255 if j == 0 else support[j - 1, z, y, x])
+                want[at] = max(want[at], top if j == 0 else support[j - 1, z, y, x])
     np.testing.assert_array_equal(got, want)
